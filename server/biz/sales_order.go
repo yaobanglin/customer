@@ -1,0 +1,106 @@
+package biz
+
+import (
+	"customer/message"
+	"customer/model"
+	"customer/server/dao"
+	"customer/utils"
+	"fmt"
+	"math"
+	"time"
+
+	"github.com/jander/golog/logger"
+)
+
+func SalesOrderCreate(m *model.SalesOrder) (int64, error) {
+	return dao.GetSalesOrderDao().Create(m)
+}
+
+func SalesOrderNotSettledAmount(customerId int64) float64 {
+	return dao.GetSalesOrderDao().StatNotSettledAmount(customerId)
+}
+
+func SalesOrderCancelLast(customerId int64, createId int64) (*model.SalesOrder, error) {
+	return dao.GetSalesOrderDao().CancelLastOrder(customerId, createId)
+}
+
+func SalesOrderStatNotSettled(customerId int64) ([]model.SalesOrder, error) {
+	return dao.GetSalesOrderDao().StatNotSettled(customerId)
+}
+
+// func SalesOrderSettlement(customerId int64) (int64, error) {
+// 	return dal.GetSalesOrderDal().Settlement(customerId)
+// }
+
+func SalesOrderSettlementMsg(customerId int64) string {
+	amount, _ := CustomerFindAmount(customerId)
+	str := fmt.Sprintf(`[玫瑰]Current Funding Status:[玫瑰]
+[咖啡]Prepayments:%0.4f[咖啡]
+[握手]Happy Cooperation[握手]
+[%s]`, amount, RobotOutTime())
+	return str
+}
+
+func SalesOrderSettlementAll() {
+	customerIds, err := dao.GetSalesOrderDao().NotSettledCustomerIds()
+	if err != nil {
+		logger.Error("NotSettledCustomerIds", err)
+	}
+	if len(customerIds) == 0 {
+		return
+	}
+	logger.Info("SalesOrderSettlementAll", len(customerIds))
+	for _, customerId := range customerIds {
+		SalesOrderSettlement(customerId)
+	}
+	if utils.EnvBool("SILENCE_MODE", false) {
+		return
+	}
+	sleep := utils.EnvInt64("SETTLEMENT_DURATION_SECOND", 60) * int64(time.Second) / int64(len(customerIds))
+	sleep = int64(math.Min(float64(sleep), float64(time.Second)))
+	for _, customerId := range customerIds {
+		customer := CustomerFindById(customerId)
+		if customer == nil {
+			continue
+		}
+		msg := &message.SendChatMessage{
+			From:    customer.UniqueId,
+			Type:    message.ChatTextType,
+			Message: SalesOrderSettlementMsg(customer.Id),
+		}
+		gPushClientMsg(customer.ClientAccountId, msg)
+		time.Sleep(time.Duration(sleep))
+	}
+}
+
+// func SalesOrderSettlementAll() {
+// 	dao.GetSalesOrderDao().SettlementAll()
+// 	status := model.CustomerStatusOn
+// 	_, customers, _ := dao.GetCustomerDao().Find(&dto.FindDto{
+// 		Status: &status,
+// 	})
+// 	if len(customers) == 0 {
+// 		return
+// 	}
+
+// 	if utils.EnvBool("SILENCE_MODE", false) {
+// 		return
+// 	}
+
+// 	sleep := utils.EnvInt64("SETTLEMENT_DURATION_SECOND", 60) * int64(time.Second) / int64(len(customers))
+// 	sleep = int64(math.Max(float64(sleep), float64(time.Second)))
+// 	for _, it := range customers {
+// 		msg := &message.SendChatMessage{
+// 			From:    it.UniqueId,
+// 			Type:    message.ChatTextType,
+// 			Message: SalesOrderSettlementMsg(it.Id),
+// 		}
+// 		gPushClientMsg(it.ClientAccountId, msg)
+// 		time.Sleep(time.Duration(sleep))
+// 	}
+// }
+
+func SalesOrderSettlement(customerId int64) error {
+	_, err := dao.GetSalesOrderDao().Settlement(customerId)
+	return err
+}

@@ -1,0 +1,36 @@
+syntax = "proto3";
+option go_package = "../message;message";
+message Message {
+    int32 h = 1;
+    int32 type=2;
+    bytes d=3;
+    fixed32 t=4;
+    fixed32 c=5;
+    bytes  ReqId=6;
+}
+message Token {
+    int32 h = 1;
+    int32 t = 2;
+    bytes m = 3;
+    int32 pid = 4;
+    fixed32 time = 5;
+    fixed32 c = 6;
+    string account = 7;
+    string os = 8;
+    string method = 9;
+}
+message SendMessage {
+    int32   type =1;
+    bytes  message = 2;
+    string from = 3;
+}
+message RecvMessage {
+    int32   type =1;
+    string  message = 2;
+    string  from = 3;
+    fixed64 id = 4;
+    string  self = 5;
+    fixed32 timestamp = 6;
+    string sender = 7;
+    int32 is_send = 8;
+}

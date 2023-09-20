@@ -1,0 +1,34 @@
+package dto
+
+import (
+	"time"
+)
+
+type PaymentConfirmDto struct {
+	Id        string
+	PayAmount float64
+	Finance   string
+	Voucher   string
+	Note      string
+}
+
+type FindDto struct {
+	CustomerIds []int64
+	Status      *int16
+	StartTime   *time.Time
+	EndTime     *time.Time
+	Page        int64
+	PageSize    int64
+	Keyword     string
+	Type        *int16
+	Order       string
+	Group       string
+	Language    string
+}
+
+type WaiterCreateOrUpDto struct {
+	Id       string
+	UniqueId string
+	Name     string
+	Status   int16
+}

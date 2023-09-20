@@ -1,0 +1,87 @@
+package api
+
+import (
+	"customer/server/dto"
+	"customer/utils"
+	"strings"
+	"time"
+
+	"github.com/gin-gonic/gin"
+)
+
+type pageReqeust struct {
+	Page     int64 `json:"page"`
+	PageSize int64 `json:"pageSize"`
+}
+type keywordReqeust struct {
+	Keyword string `json:"keyword"`
+}
+type listReqeust struct {
+	pageReqeust
+	keywordReqeust
+	Type      *int16          `json:"type"`
+	Status    *int16          `json:"status"`
+	StartDate *utils.JsonTime `json:"startDate"`
+	EndDate   *utils.JsonTime `json:"endDate"`
+	Group     string          `json:"group"`
+}
+
+func makeFindReportDto(c *gin.Context) (*dto.FindDto, error) {
+	var request *listReqeust
+	err := c.ShouldBind(&request)
+	if err != nil {
+		return nil, err
+	}
+	find := &dto.FindDto{
+		Status:    request.Status,
+		Keyword:   strings.TrimSpace(request.Keyword),
+		StartTime: (*time.Time)(request.StartDate),
+		EndTime:   (*time.Time)(request.EndDate),
+		Page:      request.Page,
+		PageSize:  request.PageSize,
+		Type:      request.Type,
+		Group:     strings.TrimSpace(request.Group),
+	}
+	find.Language = c.GetHeader("Accept-Language")
+	return find, nil
+}
+
+func limitStartTime(dto *dto.FindDto) {
+	startTime := time.Now().AddDate(0, -1, 0)
+	startTime = time.Date(startTime.Year(), startTime.Month(), startTime.Day(),
+		0, 0, 0, 0, startTime.Location())
+	if dto.StartTime == nil {
+		dto.StartTime = &startTime
+	} else if startTime.After(*dto.StartTime) {
+		dto.StartTime = &startTime
+	}
+}
+
+type paymentConfirmReq struct {
+	Id        string  `json:"id" binding:"required,min=6"`
+	PayAmount float64 `json:"payAmount"`
+	Voucher   string  `json:"voucher"`
+	Note      string  `json:"note"`
+}
+
+type idReq struct {
+	Id string `json:"id" binding:"required,min=6"`
+}
+
+type waiterCreateOrUp struct {
+	UniqueId string `json:"uniqueId" binding:"required,min=6"`
+	Name     string `json:"name"`
+	Status   int16  `json:"status"`
+}
+
+type customerUpdateReq struct {
+	// Id     string `json:"id" binding:"required,min=6"`
+	Status int16  `json:"status"`
+	Type   int16  `json:"type"`
+	Group  string `json:"group"`
+	Name   string `json:"name"`
+}
+
+type pushMsgReq struct {
+	Note string `json:"msg"`
+}

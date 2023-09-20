@@ -1,0 +1,4 @@
+ws:
+    path: /server/wxrobot/client
+    host: ws://192.168.64.3
+    timeout: 10
