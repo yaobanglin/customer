@@ -27,7 +27,8 @@ func (c *ChatMsg) Execute() string {
 	case "+", "-":
 		h = handler.ChatHandles()[c.Content[0:1]]
 	default:
-		h = handler.ChatHandles()[strings.Split(c.Content, " ")[0]]
+		cmd := strings.ToLower(strings.Split(c.Content, " ")[0])
+		h = handler.ChatHandles()[cmd]
 	}
 	if h == nil {
 		return ""

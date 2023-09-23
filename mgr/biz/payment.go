@@ -25,8 +25,8 @@ func paymentToPaymentVo(payment *model.Payment) *vo.PaymentVo {
 		Id:           EncodeInt64(payment.Id),
 		OrderNo:      payment.OrderNo,
 		BankInfo:     payment.BankInfo,
-		PayAmount:    fmt.Sprintf("%0.4f", payment.PayAmount),
-		BeforeAmount: fmt.Sprintf("%0.4f", payment.BeforeAmount),
+		PayAmount:    utils.FormatFloat(payment.PayAmount),
+		BeforeAmount: utils.FormatFloat(payment.BeforeAmount),
 		FinanceName:  payment.Finance,
 		Note:         payment.Note,
 		Created:      utils.JsonTime(payment.Created),
@@ -71,7 +71,7 @@ func FindWaitAndReceiving(finance string, lastId string) ([]*vo.PaymentVo, error
 	for _, it := range payments {
 		vo := paymentToPaymentVo(&it)
 		amount, _ := biz.CustomerFindAmount(it.CustomerId)
-		vo.PayAmount = fmt.Sprintf("%0.4f", amount)
+		vo.PayAmount = utils.FormatFloat(amount)
 		records = append(records, vo)
 	}
 	return records, nil
@@ -99,9 +99,9 @@ func PaymentSendMsg(payment *model.Payment, voucher string) {
 	var text string
 	switch customer.Type {
 	case model.CustomerTypeBuy:
-		text = fmt.Sprintf(`[玫瑰]财务已收到客户打款:rmb+%0.4f[玫瑰]
-Prepayment:%0.4f
-[%s]`, payment.PayAmount, amount, biz.RobotOutTime())
+		text = fmt.Sprintf(`[玫瑰]财务已收到客户打款:rmb+%s[玫瑰]
+Prepayment:%s
+[%s]`, utils.FormatFloat(payment.PayAmount), utils.FormatFloat(amount), biz.RobotOutTime())
 	case model.CustomerTypeSell:
 		if len(voucher) > 0 {
 			gPushClientMsg(ids, &message.SendChatMessage{
@@ -110,9 +110,9 @@ Prepayment:%0.4f
 				From:    customer.UniqueId,
 			})
 		}
-		text = fmt.Sprintf(`[玫瑰]财务已回应打款请求[rmb+%0.4f][玫瑰]
-Prepayment:%0.4f
-[%s]`, payment.PayAmount, amount, biz.RobotOutTime())
+		text = fmt.Sprintf(`[玫瑰]财务已回应打款请求[rmb+%s][玫瑰]
+Prepayment:%s
+[%s]`, utils.FormatFloat(payment.PayAmount), utils.FormatFloat(amount), biz.RobotOutTime())
 	default:
 		return
 	}

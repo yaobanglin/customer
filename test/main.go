@@ -2,13 +2,16 @@ package main
 
 import (
 	"customer/model"
+	"customer/server/biz"
 	"customer/server/dao"
+	"customer/utils"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/haming123/wego/worm"
 	"github.com/jander/golog/logger"
@@ -32,8 +35,17 @@ type records struct {
 
 func main() {
 	// importData()
-	importData1()
-	// fmt.Println(os.Hostname())
+	// importData1()
+	fmt.Println(strconv.FormatFloat(1.23, 'f', -1, 64))
+	fmt.Println(strconv.FormatFloat(1, 'f', -1, 64))
+	fmt.Println(strconv.FormatFloat(1.1, 'f', -1, 64))
+	fmt.Println(strconv.FormatFloat(1.11, 'f', -1, 64))
+	fmt.Println(strconv.FormatFloat(1.111, 'f', -1, 64))
+	fmt.Println(strconv.FormatFloat(1.1111, 'f', -1, 64))
+	fmt.Println(strconv.FormatFloat(1.11121, 'f', -1, 64))
+	// fmt.Printf(".4f", 1.234)
+	// fmt.Printf(".4f", 1.1)
+	// fmt.Printf(".4f", 1)
 	// sleep := 180 * int64(time.Second) / int64(384)
 	// // sleep = 2000000000
 	// fmt.Printf("%d\n", sleep)
@@ -85,13 +97,13 @@ func importData() {
 			logger.Error(err)
 			break
 		}
-		it.Payment = fmt.Sprintf("%0.4f", amount)
+		it.Payment = utils.FormatFloat(amount)
 		amount, err = strconv.ParseFloat(it.Payment, 10)
 		if err != nil {
 			logger.Error(err)
 			break
 		}
-		m := dao.GetCustomerDao().FindByUniqueId(it.Wxid)
+		m := biz.CustomerFindByUniqueId(it.Wxid)
 		if m == nil {
 			m = &model.Customer{
 				UniqueId:        it.Wxid,
@@ -99,8 +111,11 @@ func importData() {
 				Type:            _type,
 				Group:           fmt.Sprintf("%d", _type),
 				ClientAccountId: 10001,
+				Updated:         time.Now(),
+				Created:         time.Now(),
+				Status:          model.CustomerStatusOn,
 			}
-			_, err = dao.GetCustomerDao().Create(m, amount)
+			_, err = biz.CustomerCreate(m, amount)
 			if err != nil {
 				logger.Error(err)
 				break
@@ -182,9 +197,11 @@ func importData1() {
 			Group:           "1",
 			ClientAccountId: 10001,
 			Status:          model.CustomerStatusOn,
+			Updated:         time.Now(),
+			Created:         time.Now(),
 		}
 		// logger.Debug(m, amount)
-		_, err = dao.GetCustomerDao().Create(m, amount)
+		_, err = biz.CustomerCreate(m, amount)
 		if err != nil {
 			logger.Error(err)
 			continue

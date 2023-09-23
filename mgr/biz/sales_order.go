@@ -6,7 +6,6 @@ import (
 	"customer/server/dto"
 	"customer/server/vo"
 	"customer/utils"
-	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -17,9 +16,9 @@ func salesOrderToSalesOrderVo(salesOrder *model.SalesOrder) *vo.SalesOrderVo {
 		Id:      EncodeInt64(salesOrder.Id),
 		OrderNo: salesOrder.OrderNo,
 		Product: salesOrder.Product,
-		Price:   fmt.Sprintf("%0.4f", salesOrder.Price),
+		Price:   utils.FormatFloat(salesOrder.Price),
 		Num:     salesOrder.Num,
-		Amount:  fmt.Sprintf("%0.4f", salesOrder.Amount),
+		Amount:  utils.FormatFloat(salesOrder.Amount),
 		Status:  salesOrder.Status,
 		Created: utils.ToJsonTime(salesOrder.Created),
 	}

@@ -1,6 +1,9 @@
 package utils
 
-import "time"
+import (
+	"strconv"
+	"time"
+)
 
 const hexDigit = "0123456789abcdef"
 
@@ -25,4 +28,8 @@ func FormatMac(mac []byte) string {
 		buf = append(buf, hexDigit[b&0xF])
 	}
 	return string(buf)
+}
+
+func FormatFloat(f float64) string {
+	return strconv.FormatFloat(f, 'f', -1, 64)
 }

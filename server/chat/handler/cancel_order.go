@@ -2,6 +2,7 @@ package handler
 
 import (
 	"customer/server/biz"
+	"customer/utils"
 	"fmt"
 )
 
@@ -23,25 +24,33 @@ func (h *cancelOrder) Handle(data *ChatData) string {
 	if order.Amount < 0 {
 		cmd = "-"
 	}
-	return fmt.Sprintf(`%s%s %d*%0.4f=%0.4f
-Total:%0.4f
+	return fmt.Sprintf(`%s%s %d*%s=%s
+Total:%s
 [玫瑰]已取消[玫瑰]
 ID:[%s]
 [%s]`,
 		cmd,
 		order.Product,
 		order.Num,
-		order.Price,
-		order.Amount,
-		biz.SalesOrderNotSettledAmount(data.Customer.Id),
+		utils.FormatFloat(order.Price),
+		utils.FormatFloat(order.Amount),
+		utils.FormatFloat(biz.SalesOrderNotSettledAmount(data.Customer.Id)),
 		data.Waiter.Name,
 		biz.RobotOutTime())
 }
 
 func (h *cancelOrder) Describe() string {
-	return "/cancel"
+	return "/cancel 取消上一笔"
 }
 
+type clOrder struct {
+	cancelOrder
+}
+
+func (h *clOrder) Describe() string {
+	return "/cl 取消上一笔"
+}
 func init() {
 	registerHandle("/cancel", &cancelOrder{})
+	registerHandle("/cl", &clOrder{})
 }

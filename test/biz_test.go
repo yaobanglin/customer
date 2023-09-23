@@ -11,6 +11,7 @@ import (
 	_ "customer/server/dao"
 	"customer/server/dto"
 	"customer/server/vo"
+	"customer/utils"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -146,7 +147,7 @@ func TestExcel1(t *testing.T) {
 			t.Error(err)
 			break
 		}
-		it.Payment = fmt.Sprintf("%0.4f", amount)
+		it.Payment = utils.FormatFloat(amount)
 		amount, err = strconv.ParseFloat(it.Payment, 10)
 		if err != nil {
 			t.Error(err)

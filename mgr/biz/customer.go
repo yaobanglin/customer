@@ -9,7 +9,6 @@ import (
 	"customer/server/dto"
 	"customer/server/vo"
 	"customer/utils"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -29,7 +28,7 @@ func customerToCustomerVo(customer *model.Customer) *vo.CustomerVo {
 	}
 	customerAmount, _ := dao.GetCustomerDao().FindCustomerAmount(customer.Id)
 	if customerAmount != nil {
-		vo.Amount = fmt.Sprintf("%0.4f", customerAmount.Amount)
+		vo.Amount = utils.FormatFloat(customerAmount.Amount)
 		vo.Updated = utils.JsonTime(customerAmount.Updated)
 	} else {
 		vo.Updated = utils.JsonTime(customer.Updated)
@@ -48,7 +47,7 @@ func customerToCustomerVo1(customer *model.Customer1) *vo.CustomerVo {
 		Group:    customer.Group,
 		Updated:  utils.JsonTime(customer.Updated),
 		Created:  utils.JsonTime(customer.Created),
-		Amount:   fmt.Sprintf("%0.4f", customer.Amount),
+		Amount:   utils.FormatFloat(customer.Amount),
 	}
 	return vo
 }

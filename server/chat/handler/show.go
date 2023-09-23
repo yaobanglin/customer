@@ -3,6 +3,7 @@ package handler
 import (
 	"customer/model"
 	"customer/server/biz"
+	"customer/utils"
 	"fmt"
 )
 
@@ -20,18 +21,18 @@ func (h *show) Handle(data *ChatData) string {
 		return ""
 	}
 	amount, _ := biz.CustomerFindAmount(data.Customer.Id)
-	str := fmt.Sprintf("[咖啡]Prepayments: %0.4f[咖啡]", amount)
+	str := fmt.Sprintf("[咖啡]Prepayments: %s[咖啡]", utils.FormatFloat(amount))
 	for _, v := range arrs {
 		// if v.Num > 0 {
 		str += fmt.Sprintf(`
-%s %d*%0.4f=%0.4f`, v.Product, v.Num, v.Price, v.Amount)
+%s %d*%s=%s`, v.Product, v.Num, utils.FormatFloat(v.Price), utils.FormatFloat(v.Amount))
 		// }
 	}
 	amount = biz.SalesOrderNotSettledAmount(data.Customer.Id)
 	str += fmt.Sprintf(`
 	
-total:%0.4f
-[%s]`, amount, biz.RobotOutTime())
+total:%s
+[%s]`, utils.FormatFloat(amount), biz.RobotOutTime())
 	return str
 }
 

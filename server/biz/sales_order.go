@@ -12,8 +12,11 @@ import (
 	"github.com/jander/golog/logger"
 )
 
-func SalesOrderCreate(m *model.SalesOrder) (int64, error) {
-	return dao.GetSalesOrderDao().Create(m)
+func SalesOrderCreate(salesOrder *model.SalesOrder) (int64, error) {
+	salesOrder.Created = time.Now()
+	salesOrder.Updated = salesOrder.Created
+	salesOrder.Status = model.SalesOrderNotSettled
+	return dao.GetSalesOrderDao().Create(salesOrder)
 }
 
 func SalesOrderNotSettledAmount(customerId int64) float64 {
@@ -35,9 +38,9 @@ func SalesOrderStatNotSettled(customerId int64) ([]model.SalesOrder, error) {
 func SalesOrderSettlementMsg(customerId int64) string {
 	amount, _ := CustomerFindAmount(customerId)
 	str := fmt.Sprintf(`[玫瑰]Current Funding Status:[玫瑰]
-[咖啡]Prepayments:%0.4f[咖啡]
+[咖啡]Prepayments:%s[咖啡]
 [握手]Happy Cooperation[握手]
-[%s]`, amount, RobotOutTime())
+[%s]`, utils.FormatFloat(amount), RobotOutTime())
 	return str
 }
 

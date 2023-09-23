@@ -3,6 +3,7 @@ package handler
 import (
 	"customer/model"
 	"customer/server/biz"
+	"customer/utils"
 	"fmt"
 )
 
@@ -16,7 +17,7 @@ func (h *showGroupInfo) Analysis(instruct string) ([]string, error) {
 
 func (h *showGroupInfo) Handle(data *ChatData) string {
 	amount, _ := biz.CustomerFindAmount(data.Customer.Id)
-	str := fmt.Sprintf("[咖啡]Prepayments: %0.4f[咖啡]", amount)
+	str := fmt.Sprintf("[咖啡]Prepayments: %s[咖啡]", utils.FormatFloat(amount))
 	str += fmt.Sprintf(`
 wxid: %s
 name: %s

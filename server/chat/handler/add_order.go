@@ -3,6 +3,7 @@ package handler
 import (
 	"customer/model"
 	"customer/server/biz"
+	"customer/utils"
 	"errors"
 	"fmt"
 	"math"
@@ -84,17 +85,17 @@ func (h *addOrder) Handle(data *ChatData) string {
 		logger.Error(*data, err)
 		return ""
 	}
-	return fmt.Sprintf(`%s%s %d*%0.4f=%0.4f
-Total:%0.4f
+	return fmt.Sprintf(`%s%s %d*%s=%s
+Total:%s
 [玫瑰]已记帐[玫瑰]
 ID:[%s]
 [%s]`,
 		data.Args[0][0:1],
 		salesOrder.Product,
 		int64(math.Abs(float64(salesOrder.Num))),
-		salesOrder.Price,
-		salesOrder.Amount,
-		biz.SalesOrderNotSettledAmount(data.Customer.Id),
+		utils.FormatFloat(salesOrder.Price),
+		utils.FormatFloat(salesOrder.Amount),
+		utils.FormatFloat(biz.SalesOrderNotSettledAmount(data.Customer.Id)),
 		// data.Sender,
 		data.Waiter.Name,
 		biz.RobotOutTime())
