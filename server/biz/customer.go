@@ -5,6 +5,7 @@ import (
 	"customer/model"
 	"customer/server/dao"
 	"errors"
+	"time"
 )
 
 func CustomerFindById(id int64) (m *model.Customer) {
@@ -74,6 +75,9 @@ func CustomerUpStatus(status int16, id int64) error {
 }
 
 func CustomerCreate(customer *model.Customer, amount float64) (id int64, err error) {
+	customer.Updated = time.Now()
+	customer.Created = time.Now()
+	customer.Status = model.CustomerStatusOn
 	id, err = dao.GetCustomerDao().Create(customer, amount)
 	if err == nil {
 		// gCustomerIdsCache.Remove(customer.UniqueId)

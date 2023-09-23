@@ -2,11 +2,11 @@ package biz
 
 import (
 	"customer/message"
+	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/biz"
 	"customer/server/dao"
 	"customer/server/dto"
-	"customer/server/vo"
 	"customer/utils"
 	"encoding/base64"
 	"errors"

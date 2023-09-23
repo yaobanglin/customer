@@ -15,10 +15,6 @@ type salesOrderDal struct {
 }
 
 func (s *salesOrderDal) Create(salesOrder *model.SalesOrder) (id int64, err error) {
-	salesOrder.Created = time.Now()
-	salesOrder.Updated = salesOrder.Created
-	// salesOrder.Amount = salesOrder.Price * float64(salesOrder.Num)
-	salesOrder.Status = model.SalesOrderNotSettled
 	err = transactions(func(tx *worm.DbSession) error {
 		lockKey := fmt.Sprintf("customer_%d", salesOrder.CustomerId)
 		gKeyLock.Lock(lockKey)
@@ -30,8 +26,7 @@ func (s *salesOrderDal) Create(salesOrder *model.SalesOrder) (id int64, err erro
 			return err
 		}
 		salesOrder.Id = id
-		customerService := &customerDal{}
-		_, err = customerService.AddAmountTx(tx, salesOrder.CustomerId, -salesOrder.Amount)
+		_, err = GetCustomerDao().AddAmountTx(tx, salesOrder.CustomerId, -salesOrder.Amount)
 		if err != nil {
 			return err
 		}
@@ -73,19 +68,6 @@ func (s *salesOrderDal) CancelLastOrder(customerId int64, createId int64) (*mode
 	if !has {
 		return nil, errors.New("not exist")
 	}
-	// salesOrder.Status = model.SalesOrderCancel
-	// salesOrder.Updated = time.Now()
-	// err = transactions(func(tx *worm.DbSession) error {
-	// 	_, err = tx.Model(salesOrder).ID(salesOrder.Id).OmitALL().AddField("status", "update_time").Update()
-	// 	if err != nil {
-	// 		return err
-	// 	}
-	// 	_, err = gCustomerDao.AddAmountTx(tx, salesOrder.CustomerId, salesOrder.Amount)
-	// 	if err != nil {
-	// 		return err
-	// 	}
-	// 	return nil
-	// })
 	err = s.CancelOrder(salesOrder)
 	return salesOrder, err
 }

@@ -12,13 +12,12 @@ import (
 
 type paymentDal struct {
 	BaseDao[model.Payment]
+	createDao[model.Payment]
 }
 
-func (s *paymentDal) Create(payment *model.Payment) (id int64, err error) {
-	payment.Updated = time.Now()
-	payment.Created = time.Now()
-	return worm.Model(payment).Insert()
-}
+// func (s *paymentDal) Create(payment *model.Payment) (id int64, err error) {
+// 	return worm.Model(payment).Insert()
+// }
 
 func (s *paymentDal) FindWaitPayment(customerId int64) (bool, error) {
 	lockKey := fmt.Sprintf("customer_%d", customerId)
@@ -60,7 +59,7 @@ func (s *paymentDal) PayConfirmAmount(payment *model.Payment) (rows int64, err e
 		defer func() {
 			gKeyLock.Unlock(lockKey)
 		}()
-		payment.BeforeAmount, err = gCustomerDao.FindAmount(payment.CustomerId)
+		payment.BeforeAmount, err = GetCustomerDao().FindAmount(payment.CustomerId)
 		if err != nil {
 			return err
 		}
@@ -77,7 +76,7 @@ func (s *paymentDal) PayConfirmAmount(payment *model.Payment) (rows int64, err e
 			return errors.New("not exist")
 		}
 		var rows1 int64 = 0
-		rows1, err = gCustomerDao.AddAmountTx(tx, payment.CustomerId, payment.PayAmount)
+		rows1, err = GetCustomerDao().AddAmountTx(tx, payment.CustomerId, payment.PayAmount)
 		if err != nil {
 			return err
 		}

@@ -9,6 +9,7 @@ import (
 
 type customerClientAccountDal struct {
 	BaseDao[model.CustomerClientAccount]
+	createDao[model.CustomerClientAccount]
 }
 
 func (dao *customerClientAccountDal) Create(m *model.CustomerClientAccount) (id int64, err error) {

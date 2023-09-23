@@ -1,10 +1,10 @@
 package biz
 
 import (
+	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/dao"
 	"customer/server/dto"
-	"customer/server/vo"
 	"customer/utils"
 	"net/http"
 

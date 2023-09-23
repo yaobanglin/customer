@@ -14,19 +14,7 @@ type customerDal struct {
 	uniqueIdDao[model.Customer]
 }
 
-func (s *customerDal) FindByUniqueId(uniqueId string) *model.Customer {
-	customer := &model.Customer{}
-	ok, err := worm.Model(customer).Where("unique_id = ?", uniqueId).Get()
-	if err == nil && ok {
-		return customer
-	}
-	return nil
-}
-
 func (s *customerDal) Create(customer *model.Customer, amount float64) (id int64, err error) {
-	customer.Updated = time.Now()
-	customer.Created = time.Now()
-	customer.Status = model.CustomerStatusOn
 	transactions(func(tx *worm.DbSession) error {
 		id, err = tx.Model(customer).Insert()
 		if err != nil {

@@ -1,9 +1,9 @@
 package biz
 
 import (
+	"customer/mgr/vo"
 	"customer/queue"
 	"customer/server/biz"
-	"customer/server/vo"
 	"errors"
 	"fmt"
 	"io"

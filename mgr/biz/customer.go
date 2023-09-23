@@ -3,11 +3,11 @@ package biz
 import (
 	"customer/cache"
 	"customer/message"
+	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/biz"
 	"customer/server/dao"
 	"customer/server/dto"
-	"customer/server/vo"
 	"customer/utils"
 	"net/http"
 	"strings"

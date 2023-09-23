@@ -1,9 +1,10 @@
 build:
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -o api-wxrobot
+	upx -9 api-wxrobot
 test: build
-	scp api-wxrobot root@8.217.107.175:/home/opt/work/api-wxrobot
+	scp api-wxrobot root@8.217.107.175:/home/opt/work/api-wxrobot/
 	rm -f api-wxrobot
-	ssh root@8.217.107.175 "cd /home/opt/work && ./upx api-wxrobot/api-wxrobot && cd api-wxrobot && ls -ll && docker build -t api-wxrobot:${version} . && echo version=${version} >.env && rm -f api-wxrobot"
+	ssh root@8.217.107.175 "cd /home/opt/work/api-wxrobot && ls -ll && docker build -t api-wxrobot:${version} . && echo version=${version} >.env && rm -f api-wxrobot"
 
 BUILD_T="cd /home/ubuntu/api-wxrobot && ls -ll && docker build -t api-wxrobot:1.0.0 . && echo version=1.0.0 >.env && docker-compose up -d && docker system prune -f"
 ADDR_T=192.168.64.3

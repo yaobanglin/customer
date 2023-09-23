@@ -2,10 +2,10 @@ package biz
 
 import (
 	"customer/cache"
+	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/dao"
 	"customer/server/dto"
-	"customer/server/vo"
 	"customer/utils"
 )
 

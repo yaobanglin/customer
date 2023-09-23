@@ -21,13 +21,16 @@ func (this *BaseDao[T]) Delete(id int64) (int64, error) {
 	return worm.Model(&m).ID(id).Delete()
 }
 
-// func (this *BaseDao[T]) Create(m *T) (int64, error) {
-// 	return worm.Model(m).Insert()
-// }
+type createDao[T any] struct {
+}
 
-// func (dao *BaseDao[T]) CreateTx(tx *worm.DbSession, m *T) (int64, error) {
-// 	return tx.Model(m).Insert()
-// }
+func (this *createDao[T]) Create(m *T) (int64, error) {
+	return worm.Model(m).Insert()
+}
+
+func (dao *createDao[T]) CreateTx(tx *worm.DbSession, m *T) (int64, error) {
+	return tx.Model(m).Insert()
+}
 
 type uniqueIdDao[T any] struct {
 	BaseDao[T]

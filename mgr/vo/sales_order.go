@@ -1,6 +1,9 @@
 package vo
 
-import "customer/utils"
+import (
+	"customer/model"
+	"customer/utils"
+)
 
 type SalesOrderVo struct {
 	ExcelRow
@@ -15,9 +18,21 @@ type SalesOrderVo struct {
 	Created *utils.JsonTime `json:"createTime"`
 }
 
-var SalesOrderVo_Header = &[]interface{}{"id", "wxid", "name", "type", "group", "product", "price", "num", "amount", "waiter wxid", "waiter name", "time"}
+var SalesOrderVo_Header = &[]interface{}{"id", "wxid", "name", "type", "group", "product", "price", "num", "amount", "status", "waiter wxid", "waiter name", "time"}
 
 func (vo *SalesOrderVo) ToExcelRow() *[]interface{} {
+	status := ""
+	switch vo.Status {
+	case model.SalesOrderCancel:
+		status = "已取消"
+		break
+	case model.SalesOrderSettled:
+		status = "已结算"
+		break
+	case model.SalesOrderNotSettled:
+		status = "待结算"
+		break
+	}
 	return &[]interface{}{
 		vo.Id,
 		vo.CustomerId,
@@ -28,6 +43,7 @@ func (vo *SalesOrderVo) ToExcelRow() *[]interface{} {
 		vo.Price,
 		vo.Num,
 		vo.Amount,
+		status,
 		vo.CreateId,
 		vo.CreateName,
 		vo.Created.String(),
