@@ -6,6 +6,7 @@ import (
 	"customer/client/transfer"
 	"customer/client/wxresp"
 	"customer/message"
+	"customer/timer"
 	"customer/utils"
 	"fmt"
 	"os"
@@ -24,6 +25,13 @@ func init() {
 		logger.SetHandlers(logger.NewFileHandler(path))
 	}
 	bridge.Init(wxresp.Handler)
+
+	timer.AddFunc("0 0 23 * * ?", func() {
+		t := time.Now()
+		path := fmt.Sprintf("%sresource%c%d-%02d", conf.Conf().Path, os.PathSeparator, t.Year(), t.Month()-1)
+		os.RemoveAll(path)
+	})
+
 }
 
 func main() {

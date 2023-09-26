@@ -5,6 +5,7 @@
 	GOOS=windows \
 	GOARCH=386 \
 	go build -ldflags "-s -w" -o libclient.dll -buildmode=c-shared
+	upx -9 libclient.dll
 	cp libclient.dll ../version/Debug
 	cp libclient.dll ../version/Release
 

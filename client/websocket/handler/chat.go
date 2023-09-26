@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"time"
 )
 
 func chatHandler(msg *message.Message, chatMsg *message.SendChatMessage) (err error) {
@@ -37,7 +38,7 @@ func chatImgHandler(msg *message.Message, chatMsg *message.SendChatMessage) (err
 	if err != nil {
 		return
 	}
-	path := fmt.Sprintf("%s%s.png", conf.Conf().Path, uuidString())
+	path := fmt.Sprintf("%sresource%c%s%c%s.png", conf.Conf().Path, os.PathSeparator, time.Now().Format("2006-01"), os.PathSeparator, uuidString())
 	utils.EnsureDirExist(path)
 	file, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC, 0)
 	if err != nil {

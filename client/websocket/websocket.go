@@ -24,6 +24,7 @@ type WebSocketClientManager struct {
 	isClose     bool
 	timeout     int
 	account     string
+	actTime     int64
 }
 
 func NewWsClientManager(host, path string, timeout int) *WebSocketClientManager {
@@ -40,6 +41,83 @@ func NewWsClientManager(host, path string, timeout int) *WebSocketClientManager 
 		isClose:     false,
 	}
 	return client
+}
+
+func (wsc *WebSocketClientManager) Start(account string) {
+	defer utils.RecoverListen("ws->Start")
+	wsc.account = account
+	wsc.isClose = false
+	go wsc.recvPoll()
+	for !wsc.isClose {
+		wsc.connect()
+		if wsc.isAlive {
+			wsc.initPacket()
+			go wsc.sendMsgThread()
+			wsc.readMsgThread()
+		} else {
+			time.Sleep(time.Second * time.Duration(wsc.timeout))
+		}
+	}
+}
+
+func (wsc *WebSocketClientManager) Close() {
+	defer utils.RecoverListen("ws->Close")
+	if wsc.isAlive {
+		for len(wsc.sendMsgChan) > 0 {
+			time.Sleep(time.Second)
+		}
+		wsc.conn.WriteMessage(websocket.CloseMessage, nil)
+		// wsc.conn.Close()
+	}
+	wsc.isClose = true
+	wsc.isAlive = false
+}
+func (wsc *WebSocketClientManager) SendMessage(msg []byte) {
+	wsc.sendMsgChan <- msg
+}
+
+func (wsc *WebSocketClientManager) recvPoll() {
+	defer utils.RecoverListen("ws->recvPoll")
+	for !wsc.isClose {
+		bytes, ok := <-wsc.recvMsgChan
+		if ok {
+			msg, err := message.UnmarshalWebSocketPacket(bytes)
+			if err != nil {
+				logger.Error("recvPoll", err.Error())
+				continue
+			}
+			logger.Debug("recvPoll", msg.Type, len(msg.D))
+			err = handler.Handler(msg)
+			if err != nil {
+				logger.Error("handler.Handler", err)
+			}
+		}
+	}
+}
+
+func (wsc *WebSocketClientManager) initPacket() {
+	if len(wsc.account) > 0 {
+		mac, _ := utils.GetMac()
+		datas, _ := message.BuilderWebSocketInitToken(mac, wsc.account, 1)
+		datas, _ = message.BuilderWebSocketPacket(message.InitType, datas)
+		wsc.writeMessage(websocket.BinaryMessage, datas)
+	}
+}
+
+func (wsc *WebSocketClientManager) readMsgThread() {
+	defer utils.RecoverListen("ws->readMsgThread")
+	for !wsc.isClose && wsc.isAlive {
+		_type, msg, err := wsc.conn.ReadMessage()
+		if err != nil {
+			logger.Error("websocket ReadMessage:", err)
+			wsc.isAlive = false
+			return
+		}
+		wsc.actTime = time.Now().Unix()
+		if _type == websocket.BinaryMessage {
+			wsc.recvMsgChan <- msg
+		}
+	}
 }
 
 func (wsc *WebSocketClientManager) connect() {
@@ -65,7 +143,9 @@ func (wsc *WebSocketClientManager) connect() {
 		return
 	}
 	logger.Debug("websocket connecting ok")
+	wsc.actTime = time.Now().Unix()
 	wsc.conn.SetPongHandler(func(appData string) error {
+		wsc.actTime = time.Now().Unix()
 		return nil
 	})
 	wsc.conn.SetCloseHandler(func(code int, text string) error {
@@ -76,7 +156,7 @@ func (wsc *WebSocketClientManager) connect() {
 	wsc.isAlive = true
 }
 
-func (wsc *WebSocketClientManager) WriteMessage(messageType int, data []byte) error {
+func (wsc *WebSocketClientManager) writeMessage(messageType int, data []byte) error {
 	err := wsc.conn.WriteMessage(messageType, data)
 	if err != nil {
 		logger.Error("websocker write:", err)
@@ -87,116 +167,37 @@ func (wsc *WebSocketClientManager) WriteMessage(messageType int, data []byte) er
 
 // 发送消息到服务端
 func (wsc *WebSocketClientManager) sendMsgThread() {
-	go func() {
-		defer utils.RecoverListen("ws->sendMsgThread", func() {
-			wsc.isAlive = false
-			if wsc.conn != nil {
-				wsc.conn.Close()
-			}
-		})
-		for !wsc.isClose && wsc.isAlive {
-			select {
-			case msg, ok := <-wsc.sendMsgChan:
-				if ok {
-					if !wsc.isAlive {
-						wsc.sendMsgChan <- msg
-						return
-					}
-					err := wsc.WriteMessage(websocket.BinaryMessage, msg)
-					if err != nil {
-						wsc.sendMsgChan <- msg
-						return
-					}
-				}
-			case <-time.After(time.Duration(wsc.timeout*2) * time.Second):
-				if !wsc.isClose && wsc.isAlive {
-					err := wsc.WriteMessage(websocket.PingMessage, []byte(""))
-					if err != nil {
-						return
-					}
-				}
-			}
+	defer utils.RecoverListen("ws->sendMsgThread", func() {
+		wsc.isAlive = false
+		if wsc.conn != nil {
+			wsc.conn.Close()
 		}
-	}()
-}
-
-func (wsc *WebSocketClientManager) readMsgThread() {
-	go func() {
-		defer utils.RecoverListen("ws->readMsgThread")
-		for !wsc.isClose && wsc.isAlive {
-			_type, msg, err := wsc.conn.ReadMessage()
-			if err != nil {
-				logger.Error("websocket ReadMessage:", err)
-				wsc.isAlive = false
-				return
-			}
-			if _type == websocket.BinaryMessage {
-				// logger.Debug("ReadMessage", string(msg), len(msg))
-				wsc.recvMsgChan <- msg
-			}
-		}
-	}()
-}
-
-func (wsc *WebSocketClientManager) initPacket() {
-	if len(wsc.account) > 0 {
-		mac, _ := utils.GetMac()
-		datas, _ := message.BuilderWebSocketInitToken(mac, wsc.account, 1)
-		datas, _ = message.BuilderWebSocketPacket(message.InitType, datas)
-		wsc.WriteMessage(websocket.BinaryMessage, datas)
-	}
-}
-func (wsc *WebSocketClientManager) Start(account string) {
-	defer utils.RecoverListen("ws->Start")
-	wsc.account = account
-	wsc.isClose = false
-	wsc.recvPoll()
-	for !wsc.isClose {
-		if wsc.isAlive == false {
-			wsc.connect()
-			if wsc.isAlive {
-				wsc.initPacket()
-				wsc.sendMsgThread()
-				wsc.readMsgThread()
-			}
-		}
-		time.Sleep(time.Second * time.Duration(wsc.timeout))
-	}
-}
-
-func (wsc *WebSocketClientManager) Close() {
-	defer utils.RecoverListen("ws->Close")
-	if wsc.isAlive {
-		for len(wsc.sendMsgChan) > 0 {
-			time.Sleep(time.Second)
-		}
-		wsc.conn.WriteMessage(websocket.CloseMessage, nil)
-		// wsc.conn.Close()
-	}
-	wsc.isClose = true
-	wsc.isAlive = false
-}
-func (wsc *WebSocketClientManager) SendMessage(msg []byte) {
-	wsc.sendMsgChan <- msg
-}
-
-func (wsc *WebSocketClientManager) recvPoll() {
-	go func() {
-		defer utils.RecoverListen("ws->recvPoll")
-		for !wsc.isClose {
-			bytes, ok := <-wsc.recvMsgChan
+	})
+	for !wsc.isClose && wsc.isAlive {
+		select {
+		case msg, ok := <-wsc.sendMsgChan:
 			if ok {
-				msg, err := message.UnmarshalWebSocketPacket(bytes)
-				if err != nil {
-					logger.Error("recvPoll", err.Error())
-					continue
+				if !wsc.isAlive {
+					wsc.sendMsgChan <- msg
+					return
 				}
-				// logger.Debug("recvPoll", msg.Type, len(msg.D))
-				err = handler.Handler(msg)
+				err := wsc.writeMessage(websocket.BinaryMessage, msg)
 				if err != nil {
-					logger.Error("handler.Handler", err)
+					wsc.sendMsgChan <- msg
+					return
+				}
+			}
+		case <-time.After(time.Duration(wsc.timeout*2) * time.Second):
+			if !wsc.isClose && wsc.isAlive {
+				if time.Now().Unix()-wsc.actTime > int64(wsc.timeout*4) {
+					logger.Warn("client timeout", time.Now().Unix()-wsc.actTime)
+					return
+				}
+				err := wsc.writeMessage(websocket.PingMessage, []byte(""))
+				if err != nil {
+					return
 				}
 			}
 		}
-	}()
+	}
 }
