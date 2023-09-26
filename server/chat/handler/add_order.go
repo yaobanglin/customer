@@ -27,7 +27,7 @@ type subOrder struct {
 func (h *addOrder) Analysis(instruct string) ([]string, error) {
 	instruct = strings.TrimSpace(instruct)
 	// reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s*([\d]*)\*([0-9]\.[0-9]{1,4}|[1-9]|10|10.0{1,4})$`)
-	reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s+([\d]*)\*([0-9]+\.[0-9]{1,4}|[0-9]+\.*[0-9]*)`)
+	reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s+([\d]*)\*([0-9]+\.[0-9]{1,5}|[0-9]+\.*[0-9]*)`)
 	instruct = strings.TrimSpace(instruct)
 	result := reg.FindAllStringSubmatch(instruct, -1)
 	if len(result) == 0 || len(result[0]) < 5 {

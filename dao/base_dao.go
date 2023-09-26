@@ -21,22 +21,22 @@ func (this *BaseDao[T]) Delete(id int64) (int64, error) {
 	return worm.Model(&m).ID(id).Delete()
 }
 
-type createDao[T any] struct {
+type CreateDao[T any] struct {
 }
 
-func (this *createDao[T]) Create(m *T) (int64, error) {
+func (this *CreateDao[T]) Create(m *T) (int64, error) {
 	return worm.Model(m).Insert()
 }
 
-func (dao *createDao[T]) CreateTx(tx *worm.DbSession, m *T) (int64, error) {
+func (dao *CreateDao[T]) CreateTx(tx *worm.DbSession, m *T) (int64, error) {
 	return tx.Model(m).Insert()
 }
 
-type uniqueIdDao[T any] struct {
+type UniqueIdDao[T any] struct {
 	BaseDao[T]
 }
 
-func (this *uniqueIdDao[T]) FindByUniqueId(uniqueId string) *T {
+func (this *UniqueIdDao[T]) FindByUniqueId(uniqueId string) *T {
 	var m T
 	ok, err := worm.Model(&m).Where("unique_id = ?", uniqueId).Get()
 	if err == nil && ok {

@@ -1,8 +1,9 @@
-package timer
+package main
 
 import (
 	"customer/server/biz"
 	"customer/server/websocket"
+	"customer/timer"
 	"customer/utils"
 	"strings"
 
@@ -16,11 +17,11 @@ func init() {
 			continue
 		}
 		logger.Info("timer->add", spec)
-		AddFunc(spec, func() {
+		timer.AddFunc(spec, func() {
 			biz.SalesOrderSettlementAll()
 		})
 	}
-	AddFunc("0 0 21 * * ?", func() {
+	timer.AddFunc("0 0 21 * * ?", func() {
 		websocket.ClientMsgClear(utils.EnvInt("MSG_LAST_DAY", 15))
 	})
 }

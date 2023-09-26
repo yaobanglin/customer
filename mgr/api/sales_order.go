@@ -38,15 +38,6 @@ func salesOrderExcel(c *gin.Context) {
 	}
 }
 
-func salesOrderCancel(c *gin.Context) {
-	err := biz.SalesOrderCancel(c.Param("id"))
-	if err != nil {
-		respError(c, err.Code(), err.Error())
-		return
-	}
-	respOk(c, nil)
-}
-
 // func salesOrderSettlement(c *gin.Context) {
 // 	id, err := biz.DecodeInt64(c.Param("id"))
 // 	if err != nil {

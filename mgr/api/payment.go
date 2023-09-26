@@ -1,9 +1,9 @@
 package api
 
 import (
+	"customer/dto"
 	"customer/mgr/biz"
 	"customer/model"
-	"customer/server/dto"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -37,9 +37,7 @@ func paymentReceiving(c *gin.Context) {
 
 func paymentConfirm(c *gin.Context) {
 	var request *paymentConfirmReq
-	err := c.ShouldBind(&request)
-	if err != nil {
-		respError(c, http.StatusBadRequest, err.Error())
+	if !shouldBind(c, &request) {
 		return
 	}
 	dto := &dto.PaymentConfirmDto{
@@ -49,7 +47,7 @@ func paymentConfirm(c *gin.Context) {
 		PayAmount: request.PayAmount,
 		Finance:   getUsername(c),
 	}
-	err = biz.PaymentConfirm(dto)
+	err := biz.PaymentConfirm(dto)
 	if err != nil {
 		respError(c, http.StatusServiceUnavailable, err.Error())
 		return

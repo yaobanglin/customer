@@ -32,3 +32,20 @@ type WaiterCreateOrUpDto struct {
 	Name     string
 	Status   int16
 }
+
+type ClientAccountCreateOrDto struct {
+	Id       string
+	Name     string
+	UniqueId string
+	Status   int16
+	Type     int16
+	ClientId int64
+}
+
+type ClientAuthCreateOrDto struct {
+	Id       string
+	Name     string
+	UniqueId string
+	Status   int16
+	Type     int16
+}

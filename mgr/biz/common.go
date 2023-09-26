@@ -52,7 +52,7 @@ func findCustomerAndCreateVo(customerId, createId int64, vo *vo.CustomerAndCreat
 	}
 	if createId != 0 {
 		waiter := biz.WaiterFindById(createId)
-		if customer != nil {
+		if waiter != nil {
 			vo.CreateId = waiter.UniqueId
 			vo.CreateName = waiter.Name
 		}

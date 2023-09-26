@@ -1,9 +1,9 @@
 package api
 
 import (
+	"customer/dto"
 	"customer/mgr/biz"
 	"customer/model"
-	"customer/server/dto"
 	"net/http"
 	"strings"
 
@@ -41,9 +41,7 @@ func customerExcel(c *gin.Context) {
 
 func customerPayment(c *gin.Context) {
 	var request *paymentConfirmReq
-	err := c.ShouldBind(&request)
-	if err != nil {
-		respError(c, http.StatusBadRequest, err.Error())
+	if !shouldBind(c, &request) {
 		return
 	}
 	dto := &dto.PaymentConfirmDto{
@@ -53,7 +51,7 @@ func customerPayment(c *gin.Context) {
 		Finance:   getUsername(c),
 		Voucher:   request.Voucher,
 	}
-	_, err = biz.PaymentCreateAndConfirm(dto)
+	_, err := biz.PaymentCreateAndConfirm(dto)
 	if err != nil {
 		respError(c, http.StatusServiceUnavailable, err.Error())
 		return
@@ -63,9 +61,7 @@ func customerPayment(c *gin.Context) {
 
 func customerUpdate(c *gin.Context) {
 	var request *customerUpdateReq
-	err := c.ShouldBind(&request)
-	if err != nil {
-		respError(c, http.StatusBadRequest, err.Error())
+	if !shouldBind(c, &request) {
 		return
 	}
 	id, err := biz.DecodeInt64(c.Param("id"))

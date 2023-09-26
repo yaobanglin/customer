@@ -10,18 +10,6 @@ import (
 	"github.com/jander/golog/logger"
 )
 
-func transactions(f func(tx *worm.DbSession) error) error {
-	tx := worm.NewSession()
-	tx.TxBegin()
-	err := f(tx)
-	if err != nil {
-		tx.TxRollback()
-		return err
-	}
-	tx.TxCommit()
-	return nil
-}
-
 func init() {
 	cnnstr := os.Getenv("MYSQL")
 	if len(cnnstr) == 0 {

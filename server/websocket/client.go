@@ -9,6 +9,7 @@ import (
 	"customer/utils"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strings"
 	"sync"
@@ -43,6 +44,34 @@ func NewClient(conn *websocket.Conn, header http.Header, token *message.Token, i
 	}
 }
 
+func (c *client) Handler(datas []byte) error {
+	msg, err := message.UnmarshalWebSocketPacket(datas)
+	if err != nil {
+		return err
+	}
+	if msg.Type == message.InitType {
+		return c.initToken(msg)
+	}
+	if !c.hasInit() {
+		return errors.New("not init")
+	}
+	routine_pool.Submit(func() {
+		err = handler.Handler(c.accountId, msg)
+		if err != nil {
+			logger.Error("handler.Handler", err)
+		}
+	})
+	return nil
+}
+
+func (c *client) SendMsg(msg interface{}) {
+	bytes := msg.([]byte)
+	if bytes == nil {
+		return
+	}
+	c.writeMessage(websocket.BinaryMessage, bytes)
+}
+
 func (c *client) poll() {
 	defer utils.RecoverListen("client poll", func() {
 		gClientMgr.Remove(c)
@@ -65,50 +94,7 @@ func (c *client) poll() {
 	c.recvMessage()
 }
 
-func (c *client) recvMessage() {
-	for {
-		_type, datas, err := c.conn.ReadMessage()
-		if err != nil {
-			logger.Error(err.Error())
-			return
-		}
-		c.conn.SetReadDeadline(time.Now().Add(pongWait))
-		if _type != websocket.BinaryMessage {
-			logger.Warn(c.account, "messageType", _type)
-			continue
-		}
-		err = c.Handler(datas)
-		if err != nil {
-			c.close(err.Error())
-			return
-		}
-	}
-}
-
-func (c *client) Handler(datas []byte) error {
-	msg, err := message.UnmarshalWebSocketPacket(datas)
-	if err != nil {
-		return err
-	}
-	if msg.Type == message.InitType {
-		return c.initToken(msg)
-	}
-	if !c.hasInit() {
-		return errors.New("not init")
-	}
-	// if c.token.T != model.ClientAccountTypeMain { //非主机器人不处理指令
-	// 	return nil
-	// }
-	routine_pool.Submit(func() {
-		err = handler.Handler(c.accountId, msg)
-		if err != nil {
-			logger.Error("handler.Handler", err)
-		}
-	})
-	return nil
-}
-
-func (c *client) close(desc string) {
+func (c *client) sendClose(desc string) {
 	logger.Warn(c.account, "close", desc)
 	c.conn.WriteMessage(websocket.CloseMessage, []byte(desc))
 }
@@ -150,16 +136,34 @@ func (c *client) hasInit() bool {
 	return len(c.account) > 0
 }
 
-func (c *client) SendMsg(msg interface{}) {
-	// logger.Debug("OnMessage", c.id, msg)
-	bytes := msg.([]byte)
-	if bytes == nil {
-		return
+func (c *client) recvMessage() {
+	for {
+		_type, datas, err := c.conn.ReadMessage()
+		if err != nil {
+			c.sendClose(err.Error())
+			return
+		}
+		c.conn.SetReadDeadline(time.Now().Add(pongWait))
+		if _type != websocket.BinaryMessage {
+			logger.Warn(c.account, "messageType", _type)
+			continue
+		}
+		err = c.Handler(datas)
+		if err != nil {
+			c.sendClose(err.Error())
+			return
+		}
 	}
+}
+
+func (c *client) writeMessage(messageType int, data []byte) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
-	err := c.conn.WriteMessage(websocket.BinaryMessage, bytes)
+	len := len(data)
+	end := math.Min(float64(len), float64(200))
+	logger.Debug("writeMessage", "accountId: ", c.accountId, "account: ", c.account, fmt.Sprintf("data(%d): ", len), data[:int(end)])
+	err := c.conn.WriteMessage(websocket.BinaryMessage, data)
 	if err != nil {
-		logger.Error(c.account, "WriteMessage", err)
+		c.sendClose(err.Error())
 	}
 }

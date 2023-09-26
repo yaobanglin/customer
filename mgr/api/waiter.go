@@ -1,8 +1,8 @@
 package api
 
 import (
+	"customer/dto"
 	"customer/mgr/biz"
-	"customer/server/dto"
 	"net/http"
 	"strings"
 
@@ -45,9 +45,7 @@ func waiterCreate(c *gin.Context) {
 
 func waiterUpdate(c *gin.Context) {
 	var request *waiterCreateOrUp
-	err := c.ShouldBind(&request)
-	if err != nil {
-		respError(c, http.StatusBadRequest, err.Error())
+	if !shouldBind(c, &request) {
 		return
 	}
 	id := c.Param("id")
@@ -61,7 +59,7 @@ func waiterUpdate(c *gin.Context) {
 		Status:   request.Status,
 		Id:       id,
 	}
-	err = biz.WaiterUpdate(waiter)
+	err := biz.WaiterUpdate(waiter)
 	if err != nil {
 		respError(c, http.StatusServiceUnavailable, err.Error())
 		return

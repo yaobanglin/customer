@@ -1,7 +1,7 @@
 package api
 
 import (
-	"customer/server/dto"
+	"customer/dto"
 	"customer/utils"
 	"strings"
 	"time"
@@ -84,4 +84,27 @@ type customerUpdateReq struct {
 
 type pushMsgReq struct {
 	Note string `json:"msg"`
+}
+
+type clientAccountUpdateReq struct {
+	Name     string `json:"name" binding:"required,min=1"`
+	Status   int16  `json:"status"`
+	Type     int16  `json:"type"`
+	ClientId int64  `json:"clientId"`
+}
+
+type clientAccountCreateReq struct {
+	clientAccountUpdateReq
+	UniqueId string `json:"uniqueId" binding:"required,min=1"`
+}
+
+type clientAuthUpdateReq struct {
+	Name   string `json:"name" binding:"required,min=1"`
+	Status int16  `json:"status"`
+	Type   int16  `json:"type"`
+}
+
+type clientAuthCreateReq struct {
+	clientAuthUpdateReq
+	UniqueId string `json:"uniqueId" binding:"required,min=1"`
 }

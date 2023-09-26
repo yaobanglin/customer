@@ -1,9 +1,10 @@
 package dao
 
 import (
+	"customer/dao"
 	"customer/model"
 )
 
-type clientAuthDal struct {
-	uniqueIdDao[model.ClientAuth]
+type clientAuthDao struct {
+	dao.UniqueIdDao[model.ClientAuth]
 }

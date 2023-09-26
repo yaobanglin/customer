@@ -8,22 +8,9 @@ import (
 )
 
 func WaiterFindByUniqueId(uniqueId string) (m *model.Waiter) {
-	// if len(uniqueId) == 0 {
-	// 	return nil
-	// }
-	// key := cache.GenerateKey(model.WaiterTableName, uniqueId)
-	// id := cache.GetInt64(key, -1)
-	// if id == -1 {
-	// 	m = dao.GetWaiterDao().FindByUniqueId(uniqueId)
-	// 	if m != nil {
-	// 		cache.Set(key, m.Id, DefaultCacheTimeout)
-	// 		cache.Set(cache.GenerateKey(model.WaiterTableName, m.Id), m, DefaultCacheTimeout)
-	// 	} else {
-	// 		cache.Set(key, 0, BadCacheTimeout)
-	// 	}
-	// 	return
-	// }
-	// return WaiterFindById(id)
+	if len(uniqueId) == 0 {
+		return nil
+	}
 	return cacheModelFindByUniqueId[model.Waiter](uniqueId,
 		model.WaiterTableName,
 		dao.GetWaiterDao(),

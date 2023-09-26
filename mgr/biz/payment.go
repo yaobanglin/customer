@@ -1,12 +1,12 @@
 package biz
 
 import (
+	"customer/dto"
 	"customer/message"
+	"customer/mgr/dao"
 	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/biz"
-	"customer/server/dao"
-	"customer/server/dto"
 	"customer/utils"
 	"encoding/base64"
 	"errors"
@@ -19,6 +19,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jander/golog/logger"
 )
+
+var paymentDao = dao.PaymentDao{}
 
 func paymentToPaymentVo(payment *model.Payment) *vo.PaymentVo {
 	vo := &vo.PaymentVo{
@@ -37,7 +39,7 @@ func paymentToPaymentVo(payment *model.Payment) *vo.PaymentVo {
 }
 
 func PaymentList(find *dto.FindDto) (*vo.ListResponseVo[*vo.PaymentVo], error) {
-	total, payments, err := dao.GetPaymentDao().Find(find)
+	total, payments, err := paymentDao.Find(find)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +65,7 @@ func FindWaitAndReceiving(finance string, lastId string) ([]*vo.PaymentVo, error
 			return nil, err
 		}
 	}
-	payments, err := dao.GetPaymentDao().FindWaitAndReceiving(finance, id)
+	payments, err := paymentDao.FindWaitAndReceiving(finance, id)
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +84,7 @@ func PaymentReceiving(id string, finance string) error {
 	if err != nil {
 		return err
 	}
-	rows, err := dao.GetPaymentDao().Receiving(dbId, finance)
+	rows, err := paymentDao.Receiving(dbId, finance)
 	if rows == 0 {
 		return errors.New("")
 	}
@@ -94,7 +96,7 @@ func PaymentSendMsg(payment *model.Payment, voucher string) {
 	if customer == nil {
 		return
 	}
-	amount, _ := dao.GetCustomerDao().FindAmount(payment.CustomerId)
+	amount, _ := customerDao.FindAmount(payment.CustomerId)
 	ids, _ := biz.CustomerFindAccountIdsByCustomerId(payment.CustomerId)
 	var text string
 	switch customer.Type {
@@ -162,7 +164,7 @@ func PaymentConfirm(dto *dto.PaymentConfirmDto) error {
 		Note:      dto.Note,
 		Voucher:   path,
 	}
-	rows, err := dao.GetPaymentDao().PayConfirmAmount(payment)
+	rows, err := paymentDao.PayConfirmAmount(payment)
 	if err != nil {
 		return err
 	}
@@ -174,7 +176,7 @@ func PaymentConfirm(dto *dto.PaymentConfirmDto) error {
 }
 
 func PaymentExcel(find *dto.FindDto, ctx *gin.Context) error {
-	_, payments, err := dao.GetPaymentDao().Find(find)
+	_, payments, err := paymentDao.Find(find)
 	if err != nil {
 		return err
 	}
@@ -210,7 +212,7 @@ func PaymentCreateAndConfirm(dto *dto.PaymentConfirmDto) (rows int64, err error)
 	if len > 0 {
 		payment.ClientAccountId = accountIds[len-1]
 	}
-	rows, err = dao.GetPaymentDao().CreateAndConfirm(payment)
+	rows, err = paymentDao.CreateAndConfirm(payment)
 	PaymentSendMsg(payment, dto.Voucher)
 	return
 }

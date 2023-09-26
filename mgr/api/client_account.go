@@ -1,6 +1,7 @@
 package api
 
 import (
+	"customer/dto"
 	"customer/mgr/biz"
 	"net/http"
 
@@ -22,6 +23,22 @@ func clientAccountList(c *gin.Context) {
 }
 
 func clientAccountUpdate(c *gin.Context) {
+	var request *clientAccountUpdateReq
+	if !shouldBind(c, &request) {
+		return
+	}
+	err := biz.ClientAccountUpdate(&dto.ClientAccountCreateOrDto{
+		Name:     request.Name,
+		Status:   request.Status,
+		Type:     request.Type,
+		ClientId: request.ClientId,
+		Id:       c.Param("id"),
+	})
+	if err != nil {
+		respError(c, err.Code(), err.Error())
+		return
+	}
+	respOk(c, nil)
 }
 
 // func accountsMsgClear(c *gin.Context) {
@@ -36,6 +53,25 @@ func clientAccountUpdate(c *gin.Context) {
 
 func clientAccountSyncInfo(c *gin.Context) {
 	err := biz.ClientAccountSyncInfo(c.Param("id"))
+	if err != nil {
+		respError(c, err.Code(), err.Error())
+		return
+	}
+	respOk(c, nil)
+}
+
+func clientAccountCreate(c *gin.Context) {
+	var request *clientAccountCreateReq
+	if !shouldBind(c, &request) {
+		return
+	}
+	err := biz.ClientAccountCreate(&dto.ClientAccountCreateOrDto{
+		Name:     request.Name,
+		Status:   request.Status,
+		Type:     request.Type,
+		ClientId: request.ClientId,
+		UniqueId: request.UniqueId,
+	})
 	if err != nil {
 		respError(c, err.Code(), err.Error())
 		return

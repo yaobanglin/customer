@@ -1,15 +1,16 @@
 package biz
 
 import (
+	"customer/dto"
+	"customer/mgr/dao"
 	"customer/mgr/vo"
 	"customer/model"
-	"customer/server/dao"
-	"customer/server/dto"
 	"customer/utils"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
+
+var salesOrderDao = dao.SalesOrderDao{}
 
 func salesOrderToSalesOrderVo(salesOrder *model.SalesOrder) *vo.SalesOrderVo {
 	vo := &vo.SalesOrderVo{
@@ -35,7 +36,7 @@ func salesOrdersToSalesOrderVos(salesOrders []model.SalesOrder) []*vo.SalesOrder
 }
 
 func SalesOrderList(find *dto.FindDto) (*vo.ListResponseVo[*vo.SalesOrderVo], error) {
-	total, salesOrders, err := dao.GetSalesOrderDao().Find(find)
+	total, salesOrders, err := salesOrderDao.Find(find)
 	if err != nil {
 		return nil, err
 	}
@@ -49,26 +50,10 @@ func SalesOrderList(find *dto.FindDto) (*vo.ListResponseVo[*vo.SalesOrderVo], er
 }
 
 func SalesOrderExcel(find *dto.FindDto, ctx *gin.Context) error {
-	_, salesOrders, err := dao.GetSalesOrderDao().Find(find)
+	_, salesOrders, err := salesOrderDao.Find(find)
 	if err != nil {
 		return err
 	}
 	records := salesOrdersToSalesOrderVos(salesOrders)
 	return httpExcel[*vo.SalesOrderVo](ctx, vo.SalesOrderVo_Header, records...)
-}
-
-func SalesOrderCancel(strId string) *utils.CustomError {
-	id, err := DecodeInt64(strId)
-	if err != nil {
-		return utils.NewCustomError(http.StatusBadRequest, err.Error())
-	}
-	m := dao.GetSalesOrderDao().FindById(id)
-	if m == nil || m.Status != model.SalesOrderNotSettled {
-		return utils.NewCustomError(http.StatusBadRequest, "id error")
-	}
-	err = dao.GetSalesOrderDao().CancelOrder(m)
-	if err != nil {
-		return utils.NewCustomError(http.StatusBadRequest, err.Error())
-	}
-	return nil
 }

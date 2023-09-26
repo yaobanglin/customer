@@ -4,6 +4,7 @@ import (
 	"customer/message"
 	"customer/queue"
 	"customer/server/biz"
+	"customer/utils"
 	"fmt"
 	"sync"
 	"time"
@@ -90,6 +91,7 @@ func (mgr *ClientMgr) findByCustomerClientAccountIds(uniqueId string) (ids []int
 }
 
 func (mgr *ClientMgr) pushChat(msg *sendMsg) {
+	defer utils.RecoverListen("pushChat")
 	if msg.accountId == 0 {
 		mgr.Mutex.Lock()
 		chatMsg := msg.msg.(*message.SendChatMessage)
@@ -121,6 +123,7 @@ func (mgr *ClientMgr) pushChat(msg *sendMsg) {
 }
 
 func (mgr *ClientMgr) push(msg *sendMsg) {
+	defer utils.RecoverListen("push")
 	mgr.Mutex.Lock()
 	defer mgr.Mutex.Unlock()
 	c := mgr.clients[msg.accountId]
@@ -145,6 +148,7 @@ func (mgr *ClientMgr) msgClear(lastDay int) {
 }
 
 func (mgr *ClientMgr) onAccept(msg *queue.EventMsg) {
+	defer utils.RecoverListen("onAccept")
 	mgr.Mutex.Lock()
 	defer mgr.Mutex.Unlock()
 	logger.Debug("ClientMgr->onAccept", msg)
@@ -152,7 +156,7 @@ func (mgr *ClientMgr) onAccept(msg *queue.EventMsg) {
 		c := mgr.clients[id]
 		if c != nil {
 			c.SendMsg(msg.Data)
-			break
+			return
 		}
 	}
 }

@@ -7,7 +7,6 @@ func Init(group *gin.RouterGroup) {
 	group.Use(TokenMiddleware)
 	group.POST("order/list", salesOrderList)
 	group.POST("order/excel", salesOrderExcel)
-	group.PUT("order/cancel/:id", salesOrderCancel)
 	// group.PUT("order/settlement/:id", salesOrderSettlement)
 	// group.PUT("order/settlement/all", salesOrderSettlementAll)
 
@@ -30,8 +29,8 @@ func Init(group *gin.RouterGroup) {
 	group.POST("waiter/create", waiterCreate)
 	group.DELETE("waiter/:id", waiterDelete)
 
-	group.POST("client/list", clientList)
-	group.PUT("client/:id", clientUpdate)
+	group.POST("client/list", clientAuthList)
+	group.PUT("client/:id", clientAuthUpdate)
 
 	group.POST("client/account/list", clientAccountList)
 	group.PUT("client/account/:id", clientAccountUpdate)

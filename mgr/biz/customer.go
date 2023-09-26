@@ -2,18 +2,20 @@ package biz
 
 import (
 	"customer/cache"
+	"customer/dto"
 	"customer/message"
+	"customer/mgr/dao"
 	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/biz"
-	"customer/server/dao"
-	"customer/server/dto"
 	"customer/utils"
 	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 )
+
+var customerDao = dao.CustomerDao{}
 
 func customerToCustomerVo(customer *model.Customer) *vo.CustomerVo {
 	vo := &vo.CustomerVo{
@@ -26,7 +28,7 @@ func customerToCustomerVo(customer *model.Customer) *vo.CustomerVo {
 		Group:    customer.Group,
 		Created:  utils.JsonTime(customer.Created),
 	}
-	customerAmount, _ := dao.GetCustomerDao().FindCustomerAmount(customer.Id)
+	customerAmount, _ := customerDao.FindCustomerAmount(customer.Id)
 	if customerAmount != nil {
 		vo.Amount = utils.FormatFloat(customerAmount.Amount)
 		vo.Updated = utils.JsonTime(customerAmount.Updated)
@@ -53,7 +55,7 @@ func customerToCustomerVo1(customer *model.Customer1) *vo.CustomerVo {
 }
 
 func CustomerList(find *dto.FindDto) (*vo.ListResponseVo[*vo.CustomerVo], error) {
-	total, customers, err := dao.GetCustomerDao().Find(find)
+	total, customers, err := customerDao.Find(find)
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +73,7 @@ func CustomerList(find *dto.FindDto) (*vo.ListResponseVo[*vo.CustomerVo], error)
 }
 
 func CustomerListJoinAmount(find *dto.FindDto) (*vo.ListResponseVo[*vo.CustomerVo], error) {
-	total, customers, err := dao.GetCustomerDao().FindJoinAmount(find)
+	total, customers, err := customerDao.FindJoinAmount(find)
 	if err != nil {
 		return nil, err
 	}
@@ -89,7 +91,7 @@ func CustomerListJoinAmount(find *dto.FindDto) (*vo.ListResponseVo[*vo.CustomerV
 }
 
 func CustomerExcel(find *dto.FindDto, ctx *gin.Context) error {
-	_, customers, err := dao.GetCustomerDao().Find(find)
+	_, customers, err := customerDao.Find(find)
 	if err != nil {
 		return err
 	}
@@ -101,7 +103,7 @@ func CustomerExcel(find *dto.FindDto, ctx *gin.Context) error {
 }
 
 func CustomerUpdate(customer *model.Customer) error {
-	err := dao.GetCustomerDao().Update(customer)
+	err := customerDao.Update(customer)
 	if err == nil {
 		cache.Del(cache.GenerateKey(model.CustomerTableName, customer.Id))
 	}

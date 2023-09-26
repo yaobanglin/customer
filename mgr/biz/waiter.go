@@ -2,12 +2,14 @@ package biz
 
 import (
 	"customer/cache"
+	"customer/dto"
+	"customer/mgr/dao"
 	"customer/mgr/vo"
 	"customer/model"
-	"customer/server/dao"
-	"customer/server/dto"
 	"customer/utils"
 )
+
+var waiterDao = dao.WaiterDao{}
 
 func waiterToWaiterVo(m *model.Waiter) *vo.WaiterVo {
 	return &vo.WaiterVo{
@@ -22,7 +24,7 @@ func waiterToWaiterVo(m *model.Waiter) *vo.WaiterVo {
 }
 
 func WaiterList(find *dto.FindDto) (*vo.ListResponseVo[*vo.WaiterVo], error) {
-	total, Waiters, err := dao.GetWaiterDao().Find(find)
+	total, Waiters, err := waiterDao.Find(find)
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +42,7 @@ func WaiterList(find *dto.FindDto) (*vo.ListResponseVo[*vo.WaiterVo], error) {
 }
 
 func WaiterCreate(waiter *dto.WaiterCreateOrUpDto) error {
-	id, err := dao.GetWaiterDao().Create(&model.Waiter{
+	id, err := waiterDao.Create(&model.Waiter{
 		UniqueId: waiter.UniqueId,
 		Name:     waiter.Name,
 		Status:   waiter.Status,
@@ -54,19 +56,17 @@ func WaiterCreate(waiter *dto.WaiterCreateOrUpDto) error {
 }
 
 func WaiterUpdate(waiter *dto.WaiterCreateOrUpDto) error {
-	// var err error
 	id, err := DecodeInt64(waiter.Id)
 	if err != nil {
 		return err
 	}
-	_, err = dao.GetWaiterDao().Update(&model.Waiter{
+	_, err = waiterDao.Update(&model.Waiter{
 		Id:       id,
 		UniqueId: waiter.UniqueId,
 		Name:     waiter.Name,
 		Status:   waiter.Status,
 	})
 	if err == nil {
-		// gCustomersCache.Remove(id)
 		cache.Del(cache.GenerateKey(model.WaiterTableName, id))
 	}
 	return err
@@ -78,9 +78,8 @@ func WaiterDelete(hashId string) error {
 	if err != nil {
 		return err
 	}
-	_, err = dao.GetWaiterDao().Delete(id)
+	_, err = waiterDao.Delete(id)
 	if err == nil {
-		// gCustomersCache.Remove(id)
 		cache.Del(cache.GenerateKey(model.WaiterTableName, id))
 	}
 	return err

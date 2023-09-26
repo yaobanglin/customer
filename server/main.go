@@ -1,7 +1,7 @@
 package main
 
 import (
-	_ "customer/server/timer"
+	_ "customer/server/log"
 	"customer/server/websocket"
 	"os"
 
