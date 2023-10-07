@@ -1,6 +1,7 @@
 package conf
 
 import (
+	"fmt"
 	"os"
 	"runtime"
 
@@ -17,16 +18,19 @@ type conf struct {
 	Type int32  `yaml:"type,omitempty"`
 	Pid  int32  `yaml:"-"`
 	WS   struct {
-		Host    string `yaml:"host"`
-		Path    string `yaml:"path"`
-		Timeout int    `yaml:"timeout"`
+		Host    string `yaml:"host,omitempty"`
+		Path    string `yaml:"path,omitempty"`
+		Timeout int    `yaml:"timeout,omitempty"`
 	} `yaml:"ws"`
 	ChatFilter map[int]chatFilter `yaml:"chat_filter,omitempty"`
+	Log        struct {
+		Level int16 `yaml:"level,omitempty"`
+		Mode  int16 `yaml:"mode,omitempty"`
+	} `yaml:"log,omitempty"`
 }
 
 var g_conf = &conf{
-	Path: "",
-	Pid:  int32(os.Getegid()),
+	Pid: int32(os.Getegid()),
 }
 
 func init() {
@@ -39,14 +43,18 @@ func init() {
 		if len(g_conf.Path) == 0 ||
 			g_conf.Path[0] == 'C' ||
 			g_conf.Path[0] == 'c' {
-			g_conf.Path = "C:\\Users\\Public\\Wechat\\"
+			g_conf.Path = "C:\\Users\\Public\\Wechat"
 		}
 	} else if len(g_conf.Path) == 0 {
 		g_conf.Path = "~/Wechat"
 	}
+	g_conf.Path = fmt.Sprintf("%s%c", g_conf.Path, os.PathSeparator)
 	bytes, err := os.ReadFile("libclient.yaml")
 	if err == nil {
 		yaml.Unmarshal(bytes, &g_conf)
+	}
+	if g_conf.WS.Timeout < 5 {
+		g_conf.WS.Timeout = 5
 	}
 }
 

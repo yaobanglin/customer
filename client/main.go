@@ -4,6 +4,7 @@ import (
 	"customer/client/bridge"
 	"customer/client/conf"
 	"customer/client/transfer"
+	"customer/client/websocket"
 	"customer/client/wxresp"
 	"customer/message"
 	"customer/timer"
@@ -17,13 +18,19 @@ import (
 	"github.com/jander/golog/logger"
 )
 
+var version = "1.0.0"
+
 func init() {
 	logger.Console.SetOutput(os.Stdout)
-	if len(conf.Conf().Path) > 0 {
+	logger.SetLevel(logger.Level(conf.Conf().Log.Level))
+	if conf.Conf().Log.Mode == 0 && len(conf.Conf().Path) > 0 {
 		path := fmt.Sprintf("%slibclient.log", conf.Conf().Path)
 		utils.EnsureDirExist(path)
 		logger.SetHandlers(logger.NewFileHandler(path))
 	}
+	userAgent := "robot-client/" + version
+	websocket.SetUserAgent(userAgent)
+	logger.Info(userAgent)
 	bridge.Init(wxresp.Handler)
 
 	timer.AddFunc("0 0 23 * * ?", func() {
@@ -36,7 +43,7 @@ func init() {
 
 func main() {
 	transfer.WechatInit()
-	transfer.WechatLogin("yaobanglin1")
+	transfer.WechatLogin("yaobanglin")
 	ch := make(chan os.Signal)
 	signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
 	time.Sleep(5 * time.Second)
@@ -46,7 +53,7 @@ func main() {
 			From:    "19388042421@chatroom",
 			Message: "-A 100*11 ssss",
 		},
-		Self:      "yaobanglin1",
+		Self:      "yaobanglin",
 		IsSend:    0,
 		Sender:    "yaobanglin",
 		Msgid:     time.Now().Unix(),
