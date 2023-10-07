@@ -13,8 +13,6 @@ type ChatData struct {
 	Waiter    *model.Waiter
 }
 
-var PushClientMsg func(int64, interface{})
-
 var gChatHandles = map[string]ChatHandle{}
 
 func ChatHandles() map[string]ChatHandle {

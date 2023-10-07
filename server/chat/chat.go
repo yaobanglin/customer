@@ -8,10 +8,6 @@ import (
 	"github.com/jander/golog/logger"
 )
 
-func SetPushClientMsg(f func(int64, interface{})) {
-	handler.PushClientMsg = f
-}
-
 type ChatMsg struct {
 	Id        int64  `json:"id"`
 	AccountId int64  `json:"account_id"`

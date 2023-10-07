@@ -19,7 +19,7 @@ import (
 	"github.com/jander/golog/logger"
 )
 
-var pongWait = 40 * time.Second
+var pongWait = 30 * time.Second
 
 type client struct {
 	conn      *websocket.Conn
@@ -50,7 +50,7 @@ func (c *client) Handler(datas []byte) error {
 		return err
 	}
 	if msg.Type == message.InitType {
-		return c.initToken(msg)
+		return c.handlerInitToken(msg)
 	}
 	if !c.hasInit() {
 		return errors.New("not init")
@@ -58,7 +58,7 @@ func (c *client) Handler(datas []byte) error {
 	routine_pool.Submit(func() {
 		err = handler.Handler(c.accountId, msg)
 		if err != nil {
-			logger.Error("handler.Handler", err)
+			logger.Error(c, "handler.Handler", err)
 		}
 	})
 	return nil
@@ -78,28 +78,33 @@ func (c *client) poll() {
 		if c.accountId != 0 {
 			biz.ClientAccountOffline(c.accountId)
 		}
-		logger.Warn(c.account, "close connection to ", c.remoteIp)
+		logger.Warn(c, c.account, "close connection to ", c.remoteIp)
 		c.conn.Close()
 	})
-	c.conn.SetReadDeadline(time.Now().Add(pongWait))
+	c.setReadDeadline()
 	c.conn.SetPingHandler(func(appData string) error {
+		appData = fmt.Sprintf(`{"now":%d}`, time.Now().Unix())
 		err := c.conn.WriteControl(websocket.PongMessage, []byte(appData), time.Now().Add(pongWait))
 		if err != nil {
-			logger.Error(c.account, "PingMessage", appData, err)
+			logger.Error(c, c.account, "PingMessage", appData, err)
 		} else {
-			c.conn.SetReadDeadline(time.Now().Add(pongWait))
+			c.setReadDeadline()
 		}
-		return err
+		return nil
 	})
 	c.recvMessage()
 }
 
+func (c *client) setReadDeadline() {
+	c.conn.SetReadDeadline(time.Now().Add(pongWait))
+}
+
 func (c *client) sendClose(desc string) {
-	logger.Warn(c.account, "close", desc)
+	logger.Warn(c, c.account, "close", desc)
 	c.conn.WriteMessage(websocket.CloseMessage, []byte(desc))
 }
 
-func (c *client) initToken(msg *message.Message) error {
+func (c *client) handlerInitToken(msg *message.Message) error {
 	token, err := message.UnmarshalWebSocketToken(msg.D)
 	if err != nil {
 		return err
@@ -112,8 +117,7 @@ func (c *client) initToken(msg *message.Message) error {
 	}
 	clientAccount := biz.ClientAccountFindByUniqueId(token.Account)
 	if clientAccount == nil ||
-		clientAccount.Status == model.ClientAccountStatusDisable ||
-		clientAccount.ClientId != c.clientId {
+		clientAccount.Status == model.ClientAccountStatusDisable {
 		return fmt.Errorf("Unauthorized account: %s %v", token.Account, clientAccount)
 	}
 	biz.ClientAccountOnline(clientAccount.Id)
@@ -121,7 +125,7 @@ func (c *client) initToken(msg *message.Message) error {
 	c.account = token.Account
 	c.token = token
 	c.token.T = int32(clientAccount.Type)
-	logger.Info(utils.FormatMac(c.token.M), c.remoteIp, "init ", c.account)
+	logger.Info(c, utils.FormatMac(c.token.M), c.remoteIp, "init ", c.account)
 	gClientMgr.Put(c)
 	bytes, _ := message.BuilderWebSocketPacket(message.SelfInfoType, nil)
 	c.SendMsg(bytes)
@@ -143,9 +147,9 @@ func (c *client) recvMessage() {
 			c.sendClose(err.Error())
 			return
 		}
-		c.conn.SetReadDeadline(time.Now().Add(pongWait))
+		c.setReadDeadline()
 		if _type != websocket.BinaryMessage {
-			logger.Warn(c.account, "messageType", _type)
+			logger.Warn(c, c.account, "messageType", _type)
 			continue
 		}
 		err = c.Handler(datas)
@@ -161,7 +165,7 @@ func (c *client) writeMessage(messageType int, data []byte) {
 	defer c.mutex.Unlock()
 	len := len(data)
 	end := math.Min(float64(len), float64(200))
-	logger.Debug("writeMessage", "accountId: ", c.accountId, "account: ", c.account, fmt.Sprintf("data(%d): ", len), data[:int(end)])
+	logger.Debug(c, "writeMessage", "accountId: ", c.accountId, "account: ", c.account, fmt.Sprintf("data(%d): ", len), data[:int(end)])
 	err := c.conn.WriteMessage(websocket.BinaryMessage, data)
 	if err != nil {
 		c.sendClose(err.Error())

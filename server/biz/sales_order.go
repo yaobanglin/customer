@@ -3,6 +3,7 @@ package biz
 import (
 	"customer/message"
 	"customer/model"
+	"customer/queue"
 	"customer/server/dao"
 	"customer/utils"
 	"fmt"
@@ -57,6 +58,7 @@ func SalesOrderSettlementAll() {
 		SalesOrderSettlement(customerId)
 	}
 	if utils.EnvBool("SILENCE_MODE", false) {
+		logger.Info("SalesOrderSettlementAll SILENCE_MODE")
 		return
 	}
 	sleep := utils.EnvInt64("SETTLEMENT_DURATION_SECOND", 60) * int64(time.Second) / int64(len(customerIds))
@@ -71,9 +73,10 @@ func SalesOrderSettlementAll() {
 			Type:    message.ChatTextType,
 			Message: SalesOrderSettlementMsg(customer.Id),
 		}
-		gPushClientMsg(customer.ClientAccountId, msg)
+		queue.PublishClient([]int64{customer.ClientAccountId}, msg)
 		time.Sleep(time.Duration(sleep))
 	}
+	logger.Debug("SalesOrderSettlementAll end")
 }
 
 // func SalesOrderSettlementAll() {

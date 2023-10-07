@@ -8,12 +8,6 @@ import (
 	"fmt"
 )
 
-var gPushClientMsg func(int64, interface{})
-
-func SetPushClientMsg(f func(int64, interface{})) {
-	gPushClientMsg = f
-}
-
 func GetKeyLock() sync.IKeyLock {
 	return dao.GetKeyLock()
 }

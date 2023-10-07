@@ -3,6 +3,7 @@ package handler
 import (
 	"customer/message"
 	"customer/model"
+	"customer/queue"
 	"customer/server/biz"
 	"errors"
 	"fmt"
@@ -35,7 +36,7 @@ func (h *setHandle) getCustomerName(data *ChatData) {
 	}
 	bytes, err := message.BuilderWebSocketPacket(message.FindFriendType, sendData)
 	if err == nil {
-		PushClientMsg(data.AccountId, bytes)
+		queue.PublishClient([]int64{data.AccountId}, bytes)
 	}
 }
 
@@ -81,7 +82,7 @@ func (h *setHandle) Handle(data *ChatData) string {
 			err = biz.CustomerUpStatus(0, data.Customer.Id)
 		}
 	case 1, 2, 3:
-		err = h.setCustomerInfo(data, _type, group)
+		err = h.setCustomerInfo(data, _type, strings.TrimSpace(group))
 	default:
 	}
 	if err == nil {

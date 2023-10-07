@@ -31,6 +31,13 @@ func PublishClient(accountIds []int64, data interface{}) {
 	clientMsgQueue.Publish(msg)
 }
 
+func PublishClientEventMsg(event *EventMsg) {
+	if event == nil || len(event.AccountIds) == 0 || event.Data == nil {
+		return
+	}
+	clientMsgQueue.Publish(event)
+}
+
 func SubscribeClientMsg(f func(*EventMsg)) {
 	clientMsgQueue.Subscribe(func(data []byte) {
 		var eventMsg *EventMsg
@@ -89,7 +96,7 @@ func (q *RedisQueue) Subscribe(f func(data []byte)) {
 	if err != nil {
 		logger.Error("Subscribe->XGroupCreate", err)
 	}
-	go q.subscribe(f)
+	q.subscribe(f)
 }
 func (q *RedisQueue) publish(data any) {
 	value := map[string]interface{}{}
@@ -100,7 +107,7 @@ func (q *RedisQueue) publish(data any) {
 	}
 	err := client.XAdd(client.Context(), &redisV8.XAddArgs{
 		Stream:       q.stream,
-		MaxLen:       100,
+		MaxLen:       2000,
 		MaxLenApprox: 0,
 		ID:           "",
 		Values:       value,

@@ -59,7 +59,7 @@ func decodeToken(c *gin.Context) (token *message.Token, auth *model.ClientAuth, 
 func WXChatHandler(c *gin.Context) {
 	token, auth, ok := decodeToken(c)
 	if !ok {
-		logger.Error("decodeToken error")
+		// logger.Error("decodeToken error")
 		return
 	}
 	ws, err := upGrader.Upgrade(c.Writer, c.Request, nil)
@@ -70,6 +70,7 @@ func WXChatHandler(c *gin.Context) {
 		logger.Error("WXChatHandler", err, c.Request.Header)
 		return
 	}
-	logger.Info("new client ", c.ClientIP(), utils.FormatMac(token.M), token.Pid, c.Request.Header)
-	go NewClient(ws, c.Request.Header, token, auth.Id, c.ClientIP()).poll()
+	client := NewClient(ws, c.Request.Header, token, auth.Id, c.ClientIP())
+	logger.Info("new client ", client, c.ClientIP(), utils.FormatMac(token.M), token.Pid, c.Request.Header)
+	go client.poll()
 }

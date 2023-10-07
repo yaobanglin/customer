@@ -46,10 +46,14 @@ func ChatInstruct(accountId int64, msg *message.RecvChatMessage) (err error) {
 		Type:    message.ChatTextType,
 		Message: chatMsg,
 	}
-	pushClientMsg(accountId, sendMsg)
+	queue.PublishClient([]int64{accountId}, sendMsg)
 	return nil
 }
 func chatSystemMsg(msg *message.RecvChatMessage) (err error) {
+	customer := biz.CustomerFindByUniqueId(msg.From)
+	if customer == nil || customer.Status == model.CustomerStatusOff {
+		return
+	}
 	if strings.Contains(msg.Message, "修改群名为") {
 		arr := strings.Split(msg.Message, `“`)
 		if len(arr) >= 2 {
@@ -58,6 +62,8 @@ func chatSystemMsg(msg *message.RecvChatMessage) (err error) {
 				biz.CustomerUpName(arr[0], msg.From)
 			}
 		}
+	} else if strings.Contains(msg.Message, "已解散该群聊") {
+		biz.CustomerUpStatus(model.CustomerStatusOff, customer.Id)
 	}
 	return nil
 }
@@ -69,8 +75,8 @@ func chatHandler(accountId int64, msg *message.RecvChatMessage) (err error) {
 	switch msg.Type {
 	case message.ChatTextType:
 		return ChatInstruct(accountId, msg)
-	// case message.ChatSystemType:
-	// 	return chatSystemMsg(msg)
+	case message.ChatSystemType:
+		return chatSystemMsg(msg)
 	default:
 		logger.Warn("chatHandler", *msg)
 	}
