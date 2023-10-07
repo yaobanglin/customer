@@ -184,7 +184,7 @@ func PaymentExcel(find *dto.FindDto, ctx *gin.Context) error {
 	for _, it := range payments {
 		records = append(records, paymentToPaymentVo(&it))
 	}
-	return httpExcel[*vo.PaymentVo](ctx, vo.SalesOrderVo_Header, records...)
+	return httpExcel[*vo.PaymentVo](ctx, vo.PaymentVo_Header, records...)
 }
 
 func PaymentCreateAndConfirm(dto *dto.PaymentConfirmDto) (rows int64, err error) {

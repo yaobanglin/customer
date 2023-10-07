@@ -6,7 +6,6 @@ import (
 )
 
 type SalesOrderVo struct {
-	ExcelRow
 	CustomerAndCreateVo
 	Id      string          `json:"id"`
 	OrderNo string          `json:"orderNo"`

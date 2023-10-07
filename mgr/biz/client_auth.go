@@ -1,6 +1,7 @@
 package biz
 
 import (
+	"customer/cache"
 	"customer/dto"
 	"customer/mgr/dao"
 	"customer/mgr/vo"
@@ -53,6 +54,7 @@ func ClientAuthUpdate(data *dto.ClientAuthCreateOrDto) *utils.CustomError {
 	if err != nil {
 		return utils.NewCustomError(http.StatusInternalServerError, err.Error())
 	}
+	cache.Del(cache.GenerateKey(model.ClientAuthTableName, id))
 	return nil
 }
 
@@ -68,5 +70,6 @@ func ClientAuthCreate(dto *dto.ClientAuthCreateOrDto) *utils.CustomError {
 	if err != nil {
 		return utils.NewCustomError(http.StatusInternalServerError, err.Error())
 	}
+	cache.Del(cache.GenerateKey(model.ClientAuthTableName, dto.UniqueId))
 	return nil
 }

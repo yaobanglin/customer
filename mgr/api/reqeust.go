@@ -87,7 +87,7 @@ type pushMsgReq struct {
 }
 
 type clientAccountUpdateReq struct {
-	Name     string `json:"name" binding:"required,min=1"`
+	Name     string `json:"name" binding:"required,min=3"`
 	Status   int16  `json:"status"`
 	Type     int16  `json:"type"`
 	ClientId int64  `json:"clientId"`
@@ -95,16 +95,16 @@ type clientAccountUpdateReq struct {
 
 type clientAccountCreateReq struct {
 	clientAccountUpdateReq
-	UniqueId string `json:"uniqueId" binding:"required,min=1"`
+	UniqueId string `json:"uniqueId" binding:"required,min=6"`
 }
 
 type clientAuthUpdateReq struct {
-	Name   string `json:"name" binding:"required,min=1"`
+	Name   string `json:"name" binding:"required,min=3"`
 	Status int16  `json:"status"`
 	Type   int16  `json:"type"`
 }
 
 type clientAuthCreateReq struct {
 	clientAuthUpdateReq
-	UniqueId string `json:"uniqueId" binding:"required,min=1"`
+	UniqueId string `json:"uniqueId" binding:"required,min=17"`
 }

@@ -16,7 +16,7 @@ func customerList(c *gin.Context) {
 		respError(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	find.Order = "a.status desc,b.amount"
+	find.Order = "a.status desc,b.amount,a.create_time desc"
 	resp, err := biz.CustomerListJoinAmount(find)
 	if err != nil {
 		respError(c, http.StatusServiceUnavailable, err.Error())

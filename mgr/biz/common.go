@@ -46,6 +46,9 @@ func findCustomerAndCreateVo(customerId, createId int64, vo *vo.CustomerAndCreat
 	if customer != nil {
 		vo.CustomerId = customer.UniqueId
 		vo.CustomerName = customer.Name
+		// if customerId < 10001 {
+		// 	vo.CustomerName += "(test)"
+		// }
 		vo.CustomerType = customer.Type
 		vo.CustomerTypeStr = customer.TypeStr()
 		vo.CustomerGroup = customer.Group

@@ -17,7 +17,7 @@ func clientAccountMsgCreate(m *model.ClientAccountMsg) (int64, error) {
 var watchMsgQueue = queue.NewRedisQueue("watch:msg")
 
 func init() {
-	watchMsgQueue.Subscribe(func(bytes []byte) {
+	go watchMsgQueue.Subscribe(func(bytes []byte) {
 		var chatMsg *message.RecvChatMessage
 		err := json.Unmarshal(bytes, &chatMsg)
 		if err == nil {
