@@ -64,12 +64,12 @@ func (c *client) Handler(datas []byte) error {
 	return nil
 }
 
-func (c *client) SendMsg(msg interface{}) {
+func (c *client) SendMsg(msg interface{}) bool {
 	bytes := msg.([]byte)
 	if bytes == nil {
-		return
+		return false
 	}
-	c.writeMessage(websocket.BinaryMessage, bytes)
+	return c.writeMessage(websocket.BinaryMessage, bytes)
 }
 
 func (c *client) poll() {
@@ -160,14 +160,16 @@ func (c *client) recvMessage() {
 	}
 }
 
-func (c *client) writeMessage(messageType int, data []byte) {
+func (c *client) writeMessage(messageType int, data []byte) bool {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	len := len(data)
 	end := math.Min(float64(len), float64(200))
 	logger.Debug(c, "writeMessage", "accountId: ", c.accountId, "account: ", c.account, fmt.Sprintf("data(%d): ", len), data[:int(end)])
-	err := c.conn.WriteMessage(websocket.BinaryMessage, data)
+	err := c.conn.WriteMessage(messageType, data)
 	if err != nil {
 		c.sendClose(err.Error())
+		return false
 	}
+	return true
 }

@@ -21,6 +21,7 @@ type ClientAccount struct {
 	UniqueId string    `db:"unique_id"`
 	Name     string    `db:"name"`
 	ClientId int64     `db:"client_id"`
+	GroupId  int64     `db:"group_id"`
 	Type     int16     `db:"type"`
 	Status   int16     `db:"status"`
 	Created  time.Time `db:"create_time;n_update"`

@@ -1,11 +1,13 @@
 package handler
 
 import (
+	"customer/cache"
 	"customer/message"
 	"customer/model"
 	"customer/queue"
 	"customer/server/biz"
 	"customer/server/chat"
+	"customer/server/dao"
 	"customer/utils"
 	"strings"
 
@@ -16,9 +18,9 @@ var watchMsgQueue = queue.NewRedisQueue("watch:msg")
 
 func ChatInstruct(accountId int64, msg *message.RecvChatMessage) (err error) {
 
-	if biz.ClientAccountFindById(accountId).Type != model.ClientAccountTypeMain { //非主机器人不处理指令
-		return nil
-	}
+	// if biz.ClientAccountFindById(accountId).Type != model.ClientAccountTypeMain { //非主机器人不处理指令
+	// 	return nil
+	// }
 
 	if utils.EnvBool("ENABLE_WATCH_MSG", false) {
 		watchMsgQueue.Publish(msg)
@@ -46,7 +48,12 @@ func ChatInstruct(accountId int64, msg *message.RecvChatMessage) (err error) {
 		Type:    message.ChatTextType,
 		Message: chatMsg,
 	}
-	queue.PublishClient([]int64{accountId}, sendMsg)
+	ids := []int64{accountId}
+	customer := biz.CustomerFindByUniqueId(msg.From)
+	if customer != nil {
+		ids, _ = biz.CustomerFindAccountIdsByCustomerId(customer.Id)
+	}
+	queue.PublishClient(ids, sendMsg)
 	return nil
 }
 func chatSystemMsg(msg *message.RecvChatMessage) (err error) {
@@ -72,6 +79,13 @@ func chatHandler(accountId int64, msg *message.RecvChatMessage) (err error) {
 	if !strings.HasSuffix(msg.From, "@chatroom") {
 		return
 	}
+	key := cache.GenerateKey("chat", "msgs", msg.Msgid)
+	dao.GetKeyLock().Lock(key)
+	defer dao.GetKeyLock().Unlock(key)
+	if cache.GetInt(key, 0) != 0 { //已处理过的消息不在处理
+		return
+	}
+	cache.Set(key, 1, 60*60*24)
 	switch msg.Type {
 	case message.ChatTextType:
 		return ChatInstruct(accountId, msg)

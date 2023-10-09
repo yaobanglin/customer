@@ -26,6 +26,9 @@ type subOrder struct {
 
 func (h *addOrder) Analysis(instruct string) ([]string, error) {
 	instruct = strings.TrimSpace(instruct)
+	if strings.Index(instruct, "⏰") != -1 {
+		return nil, errors.New("")
+	}
 	// reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s*([\d]*)\*([0-9]\.[0-9]{1,4}|[1-9]|10|10.0{1,4})$`)
 	reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s+([\d]*)\*([0-9]+\.[0-9]{1,5}|[0-9]+\.*[0-9]*)`)
 	instruct = strings.TrimSpace(instruct)

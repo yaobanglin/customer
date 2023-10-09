@@ -32,7 +32,9 @@ func (c *ChatMsg) Execute() string {
 	logger.Info("handle", h, "self:", c.Self, "from:", c.From, "sender:", c.Sender, c.Content)
 	args, err := h.Analysis(c.Content)
 	if err != nil {
-		logger.Error("Analysis", err)
+		if len(err.Error()) > 0 {
+			logger.Error("Analysis", err)
+		}
 		return err.Error()
 	}
 	chatData := &handler.ChatData{

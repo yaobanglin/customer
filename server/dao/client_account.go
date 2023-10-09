@@ -36,3 +36,12 @@ func (s *clientAccountDao) UpName(uniqueId, name string) (int64, error) {
 	}
 	return result.RowsAffected()
 }
+
+func (s *clientAccountDao) FindGroupAccountIdsByGroupId(groupId int64) (ids []int64, err error) {
+	return worm.Table(model.ClientAccountTableName).
+		Select("id").
+		And("group_id = ?", groupId).
+		And("status != ?", model.ClientAccountStatusDisable).
+		OrderBy("type desc").
+		FindInt()
+}

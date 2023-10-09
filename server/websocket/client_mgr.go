@@ -6,6 +6,7 @@ import (
 	"customer/server/biz"
 	"customer/utils"
 	"fmt"
+	"math/rand"
 	"sync"
 	"time"
 
@@ -15,19 +16,12 @@ import (
 type ClientMgr struct {
 	clients map[int64]*client
 	Mutex   *sync.Mutex
-	// msgs    chan *sendMsg
 }
-
-// type sendMsg struct {
-// 	accountId int64
-// 	msg       interface{}
-// }
 
 func newClientMgr() *ClientMgr {
 	mgr := &ClientMgr{
 		clients: make(map[int64]*client),
 		Mutex:   &sync.Mutex{},
-		// msgs:    make(chan *sendMsg, 200),
 	}
 	return mgr
 }
@@ -53,20 +47,7 @@ func (mgr *ClientMgr) Remove(c *client) {
 	}
 }
 
-// func (mgr *ClientMgr) PushMsg(accountId int64, msg interface{}) {
-// 	if msg == nil {
-// 		return
-// 	}
-// 	mgr.msgs <- &sendMsg{
-// 		accountId: accountId,
-// 		msg:       msg,
-// 	}
-// 	logger.Debug(len(mgr.msgs), accountId, msg)
-// }
-
 func (mgr *ClientMgr) Start() {
-	// routine_pool.Submit(mgr.work)
-	// routine_pool.Submit(mgr.work)
 	routine_pool.Submit(func() {
 		queue.SubscribeClientMsg(mgr.onAccept)
 	})
@@ -74,21 +55,6 @@ func (mgr *ClientMgr) Start() {
 		queue.SubscribeClientMsg(mgr.onAccept)
 	})
 }
-
-// func (mgr *ClientMgr) work() {
-// 	var msg *sendMsg
-// 	for {
-// 		if msg = <-mgr.msgs; msg != nil {
-// 			switch msg.msg.(type) {
-// 			case []byte:
-// 				mgr.push(msg)
-// 			case *message.SendChatMessage:
-// 				mgr.pushChat(msg)
-// 			}
-// 			time.Sleep(time.Second / 4)
-// 		}
-// 	}
-// }
 
 func (mgr *ClientMgr) findByCustomerClientAccountIds(uniqueId string) (ids []int64, err error) {
 	customer := biz.CustomerFindByUniqueId(uniqueId)
@@ -98,50 +64,6 @@ func (mgr *ClientMgr) findByCustomerClientAccountIds(uniqueId string) (ids []int
 	return biz.CustomerFindAccountIdsByCustomerId(customer.Id)
 }
 
-// func (mgr *ClientMgr) pushChat(msg *sendMsg) {
-// 	defer utils.RecoverListen("pushChat")
-// 	if msg.accountId == 0 {
-// 		mgr.Mutex.Lock()
-// 		chatMsg := msg.msg.(*message.SendChatMessage)
-// 		ids, err := mgr.findByCustomerClientAccountIds(chatMsg.From)
-// 		if err != nil || len(ids) == 0 {
-// 			mgr.Mutex.Unlock()
-// 			return
-// 		}
-// 		for _, id := range ids {
-// 			c, ok := mgr.clients[id]
-// 			if ok {
-// 				msg.accountId = c.accountId
-// 				mgr.Mutex.Unlock()
-// 				mgr.pushChat(msg)
-// 				return
-// 			}
-// 		}
-// 		mgr.Mutex.Unlock()
-// 		time.Sleep(time.Second)
-// 		mgr.msgs <- msg
-// 		return
-// 	}
-// 	bytes, err := message.BuilderWebSocketPacket(message.ChatType, msg.msg)
-// 	if err != nil {
-// 		return
-// 	}
-// 	msg.msg = bytes
-// 	mgr.push(msg)
-// }
-
-//	func (mgr *ClientMgr) push(msg *sendMsg) {
-//		defer utils.RecoverListen("push")
-//		mgr.Mutex.Lock()
-//		defer mgr.Mutex.Unlock()
-//		c := mgr.clients[msg.accountId]
-//		if c != nil {
-//			c.SendMsg(msg.msg)
-//		} else {
-//			time.Sleep(time.Second)
-//			mgr.msgs <- msg
-//		}
-//	}
 func (mgr *ClientMgr) msgClear(lastDay int) {
 	mgr.Mutex.Lock()
 	defer mgr.Mutex.Unlock()
@@ -155,21 +77,30 @@ func (mgr *ClientMgr) msgClear(lastDay int) {
 	}
 }
 
+func (mgr *ClientMgr) sendClientMsg(accountId int64, msg *queue.EventMsg) bool {
+	c := mgr.clients[accountId]
+	if c != nil && c.SendMsg(msg.Data) {
+		return true
+	}
+	return false
+}
+
 func (mgr *ClientMgr) onAccept(msg *queue.EventMsg) {
 	defer utils.RecoverListen("onAccept")
 	mgr.Mutex.Lock()
 	defer mgr.Mutex.Unlock()
+
+	idx := rand.Intn(len(msg.AccountIds))
+	if mgr.sendClientMsg(msg.AccountIds[idx], msg) {
+		return
+	}
+
 	for _, id := range msg.AccountIds {
-		if id == 0 {
-			logger.Warn("ClientMgr->PublishClientEventMsg", msg)
-			return
-		}
-		c := mgr.clients[id]
-		if c != nil {
-			c.SendMsg(msg.Data)
+		if mgr.sendClientMsg(id, msg) {
 			return
 		}
 	}
+
 	time.Sleep(time.Second)
 	logger.Warn("ClientMgr->PublishClientEventMsg", msg)
 	queue.PublishClientEventMsg(msg)

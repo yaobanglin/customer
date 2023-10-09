@@ -11,22 +11,6 @@ func ClientAccountFindById(id int64) (m *model.ClientAccount) {
 }
 
 func ClientAccountFindByUniqueId(uniqueId string) (m *model.ClientAccount) {
-	// if len(uniqueId) == 0 {
-	// 	return nil
-	// }
-	// key := cache.GenerateKey(model.ClientAccountTableName, uniqueId)
-	// id := cache.GetInt64(key, -1)
-	// if id == -1 {
-	// 	m = dao.GetClientAccountDao().FindByUniqueId(uniqueId)
-	// 	if m != nil {
-	// 		cache.Set(key, m.Id, DefaultCacheTimeout)
-	// 		cache.Set(cache.GenerateKey(model.ClientAccountTableName, m.Id), m, DefaultCacheTimeout)
-	// 	} else {
-	// 		cache.Set(key, 0, BadCacheTimeout)
-	// 	}
-	// 	return
-	// }
-	// return ClientAccountFindById(id)
 
 	return cacheModelFindByUniqueId[model.ClientAccount](uniqueId,
 		model.ClientAccountTableName,
@@ -55,4 +39,8 @@ func ClientAccountOffline(id int64) (rows int64, err error) {
 func ClientAccountUpName(uniqueId, name string) (rows int64, err error) {
 	rows, err = dao.GetClientAccountDao().UpName(uniqueId, name)
 	return
+}
+
+func ClientAccountGroupAccountIdsByGroupId(groupId int64) (ids []int64, err error) {
+	return dao.GetClientAccountDao().FindGroupAccountIdsByGroupId(groupId)
 }

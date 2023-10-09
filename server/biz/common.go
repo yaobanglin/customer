@@ -28,6 +28,9 @@ func cacheModelFindById[T any](id int64, modelKey string, find FindById[T]) (m *
 	key := cache.GenerateKey(modelKey, id)
 	m, _ = cache.Get(key, func() (*T, int32) {
 		m = find.FindById(id)
+		if m == nil {
+			cache.Set(key, "", BadCacheTimeout)
+		}
 		return m, DefaultCacheTimeout
 	})
 	return
