@@ -9,8 +9,10 @@ import (
 	"customer/model"
 	"customer/server/biz"
 	"customer/utils"
+	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -95,11 +97,21 @@ func CustomerExcel(find *dto.FindDto, ctx *gin.Context) error {
 	if err != nil {
 		return err
 	}
-	records := make([]*vo.CustomerVo, 0, len(customers))
-	for _, it := range customers {
-		records = append(records, customerToCustomerVo(&it))
+	excel := NewExcel()
+	err = excel.SetSheetHeader(vo.CustomerVo_Header)
+	if err != nil {
+		return err
 	}
-	return httpExcel[*vo.CustomerVo](ctx, vo.CustomerVo_Header, records...)
+
+	for _, it := range customers {
+		if it.Id != 10000 {
+			excel.SetSheetRow(customerToCustomerVo(&it).ToExcelRow())
+		}
+	}
+	filename := "customers_" + time.Now().Format("20060102150405") + ".xlsx"
+	ctx.Writer.Header().Add("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
+	ctx.Writer.Header().Add("Content-Type", "application/msexcel")
+	return excel.Write(ctx.Writer)
 }
 
 func CustomerUpdate(customer *model.Customer) error {

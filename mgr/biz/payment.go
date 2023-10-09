@@ -180,11 +180,20 @@ func PaymentExcel(find *dto.FindDto, ctx *gin.Context) error {
 	if err != nil {
 		return err
 	}
-	records := make([]*vo.PaymentVo, 0, len(payments))
-	for _, it := range payments {
-		records = append(records, paymentToPaymentVo(&it))
+	excel := NewExcel()
+	err = excel.SetSheetHeader(vo.PaymentVo_Header)
+	if err != nil {
+		return err
 	}
-	return httpExcel[*vo.PaymentVo](ctx, vo.PaymentVo_Header, records...)
+	for _, it := range payments {
+		if it.CustomerId != 10000 {
+			excel.SetSheetRow(paymentToPaymentVo(&it).ToExcelRow())
+		}
+	}
+	filename := "payments_" + time.Now().Format("20060102150405") + ".xlsx"
+	ctx.Writer.Header().Add("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
+	ctx.Writer.Header().Add("Content-Type", "application/msexcel")
+	return excel.Write(ctx.Writer)
 }
 
 func PaymentCreateAndConfirm(dto *dto.PaymentConfirmDto) (rows int64, err error) {
