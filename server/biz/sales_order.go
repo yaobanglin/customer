@@ -3,8 +3,8 @@ package biz
 import (
 	"customer/message"
 	"customer/model"
-	"customer/queue"
 	"customer/server/dao"
+	"customer/transfer"
 	"customer/utils"
 	"fmt"
 	"math"
@@ -73,10 +73,11 @@ func SalesOrderSettlementAll() {
 			Type:    message.ChatTextType,
 			Message: SalesOrderSettlementMsg(customer.Id),
 		}
-		queue.PublishClient([]int64{customer.ClientAccountId}, msg)
+		ids, _ := CustomerFindAccountIdsByCustomerId(customerId)
+		transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.ChatType, msg))
 		time.Sleep(time.Duration(sleep))
 	}
-	logger.Debug("SalesOrderSettlementAll end")
+	logger.Info("SalesOrderSettlementAll end")
 }
 
 // func SalesOrderSettlementAll() {

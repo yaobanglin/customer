@@ -86,12 +86,17 @@ func (c *client) poll() {
 		appData = fmt.Sprintf(`{"now":%d}`, time.Now().Unix())
 		err := c.conn.WriteControl(websocket.PongMessage, []byte(appData), time.Now().Add(pongWait))
 		if err != nil {
-			logger.Error(c, c.account, "PingMessage", appData, err)
+			logger.Error(c, c.account, "PongMessage", appData, err)
 		} else {
 			c.setReadDeadline()
 		}
 		return nil
 	})
+	// c.conn.SetCloseHandler(func(code int, text string) error {
+	// 	gClientMgr.Remove(c)
+	// 	c.conn.WriteControl(websocket.CloseMessage, nil, time.Now().Add(pongWait))
+	// 	return nil
+	// })
 	c.recvMessage()
 }
 

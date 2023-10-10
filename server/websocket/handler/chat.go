@@ -8,6 +8,7 @@ import (
 	"customer/server/biz"
 	"customer/server/chat"
 	"customer/server/dao"
+	"customer/transfer"
 	"customer/utils"
 	"strings"
 
@@ -53,7 +54,7 @@ func ChatInstruct(accountId int64, msg *message.RecvChatMessage) (err error) {
 	if customer != nil {
 		ids, _ = biz.CustomerFindAccountIdsByCustomerId(customer.Id)
 	}
-	queue.PublishClient(ids, sendMsg)
+	transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.ChatType, sendMsg))
 	return nil
 }
 func chatSystemMsg(msg *message.RecvChatMessage) (err error) {

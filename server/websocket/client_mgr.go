@@ -2,8 +2,8 @@ package websocket
 
 import (
 	"customer/message"
-	"customer/queue"
 	"customer/server/biz"
+	"customer/transfer"
 	"customer/utils"
 	"fmt"
 	"math/rand"
@@ -49,10 +49,10 @@ func (mgr *ClientMgr) Remove(c *client) {
 
 func (mgr *ClientMgr) Start() {
 	routine_pool.Submit(func() {
-		queue.SubscribeClientMsg(mgr.onAccept)
+		transfer.SubscribeClientMsg(mgr.onAccept)
 	})
 	routine_pool.Submit(func() {
-		queue.SubscribeClientMsg(mgr.onAccept)
+		transfer.SubscribeClientMsg(mgr.onAccept)
 	})
 }
 
@@ -77,7 +77,7 @@ func (mgr *ClientMgr) msgClear(lastDay int) {
 	}
 }
 
-func (mgr *ClientMgr) sendClientMsg(accountId int64, msg *queue.EventMsg) bool {
+func (mgr *ClientMgr) sendClientMsg(accountId int64, msg *transfer.ClientMsg) bool {
 	c := mgr.clients[accountId]
 	if c != nil && c.SendMsg(msg.Data) {
 		return true
@@ -85,7 +85,7 @@ func (mgr *ClientMgr) sendClientMsg(accountId int64, msg *queue.EventMsg) bool {
 	return false
 }
 
-func (mgr *ClientMgr) onAccept(msg *queue.EventMsg) {
+func (mgr *ClientMgr) onAccept(msg *transfer.ClientMsg) {
 	defer utils.RecoverListen("onAccept")
 	mgr.Mutex.Lock()
 	defer mgr.Mutex.Unlock()
@@ -103,5 +103,5 @@ func (mgr *ClientMgr) onAccept(msg *queue.EventMsg) {
 
 	time.Sleep(time.Second)
 	logger.Warn("ClientMgr->PublishClientEventMsg", msg)
-	queue.PublishClientEventMsg(msg)
+	transfer.PublishClientMsg(msg)
 }

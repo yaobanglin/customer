@@ -3,8 +3,8 @@ package handler
 import (
 	"customer/message"
 	"customer/model"
-	"customer/queue"
 	"customer/server/biz"
+	"customer/transfer"
 	"errors"
 	"fmt"
 	"regexp"
@@ -34,10 +34,7 @@ func (h *setHandle) getCustomerName(data *ChatData) {
 	sendData := map[string]string{
 		"wxid": data.From,
 	}
-	bytes, err := message.BuilderWebSocketPacket(message.FindFriendType, sendData)
-	if err == nil {
-		queue.PublishClient([]int64{data.AccountId}, bytes)
-	}
+	transfer.PublishClientMsg(transfer.NewClientMsg([]int64{data.AccountId}, message.FindFriendType, sendData))
 }
 
 func (h *setHandle) setCustomerInfo(data *ChatData, _type int, group string) (err error) {
