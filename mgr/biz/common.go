@@ -2,10 +2,12 @@ package biz
 
 import (
 	"customer/mgr/vo"
-	"customer/queue"
 	"customer/server/biz"
 	"errors"
+	"fmt"
+	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/speps/go-hashids"
 )
 
@@ -57,8 +59,14 @@ func findCustomerAndCreateVo(customerId, createId int64, vo *vo.CustomerAndCreat
 	}
 }
 
-var gPushClientMsg func([]int64, interface{})
+// var gPushClientMsg func([]int64, interface{})
 
 func init() {
-	gPushClientMsg = queue.PublishClient
+	// gPushClientMsg = queue.PublishClient
+}
+
+func setExcelHttpHeader(ctx *gin.Context, name string) {
+	filename := name + "_" + time.Now().Format("20060102150405") + ".xlsx"
+	ctx.Writer.Header().Add("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
+	ctx.Writer.Header().Add("Content-Type", "application/msexcel")
 }

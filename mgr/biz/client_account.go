@@ -7,6 +7,7 @@ import (
 	"customer/mgr/dao"
 	"customer/mgr/vo"
 	"customer/model"
+	"customer/transfer"
 	"customer/utils"
 	"net/http"
 	"time"
@@ -54,10 +55,11 @@ func ClientAccountSyncInfo(strId string) *utils.CustomError {
 	if err != nil {
 		return utils.NewCustomError(http.StatusBadRequest, err.Error())
 	}
-	bytes, err := message.BuilderWebSocketPacket(message.FriendListType, nil)
-	if err == nil {
-		gPushClientMsg([]int64{id}, bytes)
-	}
+	transfer.PublishClientMsg(transfer.NewClientMsg([]int64{id}, message.FriendListType, nil))
+	// bytes, err := message.BuilderWebSocketPacket(message.FriendListType, nil)
+	// if err == nil {
+	// 	gPushClientMsg([]int64{id}, bytes)
+	// }
 	return nil
 }
 

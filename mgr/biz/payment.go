@@ -7,6 +7,7 @@ import (
 	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/biz"
+	"customer/transfer"
 	"customer/utils"
 	"encoding/base64"
 	"errors"
@@ -106,11 +107,11 @@ Prepayment:%s
 [%s]`, utils.FormatFloat(payment.PayAmount), utils.FormatFloat(amount), biz.RobotOutTime())
 	case model.CustomerTypeSell:
 		if len(voucher) > 0 {
-			gPushClientMsg(ids, &message.SendChatMessage{
+			transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.ChatType, &message.SendChatMessage{
 				Message: voucher,
 				Type:    message.ChatImgType,
 				From:    customer.UniqueId,
-			})
+			}))
 		}
 		text = fmt.Sprintf(`[玫瑰]财务已回应打款请求[rmb+%s][玫瑰]
 Prepayment:%s
@@ -118,11 +119,12 @@ Prepayment:%s
 	default:
 		return
 	}
-	gPushClientMsg(ids, &message.SendChatMessage{
+
+	transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.ChatType, &message.SendChatMessage{
 		Message: text,
 		Type:    message.ChatTextType,
 		From:    customer.UniqueId,
-	})
+	}))
 }
 
 func PaymentSaveVoucher(dto *dto.PaymentConfirmDto) (path string, err error) {
@@ -181,7 +183,7 @@ func PaymentExcel(find *dto.FindDto, ctx *gin.Context) error {
 		return err
 	}
 	excel := NewExcel()
-	err = excel.SetSheetHeader(vo.PaymentVo_Header)
+	err = excel.SetSheetRow(vo.PaymentVo_Header)
 	if err != nil {
 		return err
 	}
@@ -190,9 +192,7 @@ func PaymentExcel(find *dto.FindDto, ctx *gin.Context) error {
 			excel.SetSheetRow(paymentToPaymentVo(&it).ToExcelRow())
 		}
 	}
-	filename := "payments_" + time.Now().Format("20060102150405") + ".xlsx"
-	ctx.Writer.Header().Add("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
-	ctx.Writer.Header().Add("Content-Type", "application/msexcel")
+	setExcelHttpHeader(ctx, "payments")
 	return excel.Write(ctx.Writer)
 }
 

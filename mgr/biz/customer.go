@@ -8,11 +8,10 @@ import (
 	"customer/mgr/vo"
 	"customer/model"
 	"customer/server/biz"
+	"customer/transfer"
 	"customer/utils"
-	"fmt"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -98,19 +97,16 @@ func CustomerExcel(find *dto.FindDto, ctx *gin.Context) error {
 		return err
 	}
 	excel := NewExcel()
-	err = excel.SetSheetHeader(vo.CustomerVo_Header)
+	err = excel.SetSheetRow(vo.CustomerVo_Header)
 	if err != nil {
 		return err
 	}
-
 	for _, it := range customers {
 		if it.Id != 10000 {
 			excel.SetSheetRow(customerToCustomerVo(&it).ToExcelRow())
 		}
 	}
-	filename := "customers_" + time.Now().Format("20060102150405") + ".xlsx"
-	ctx.Writer.Header().Add("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
-	ctx.Writer.Header().Add("Content-Type", "application/msexcel")
+	setExcelHttpHeader(ctx, "customers")
 	return excel.Write(ctx.Writer)
 }
 
@@ -136,11 +132,16 @@ func CustomerPushMsg(id int64, msg string) *utils.CustomError {
 		_type = message.ChatImgType
 	}
 	ids, _ := biz.CustomerFindAccountIdsByCustomerId(customer.Id)
-	gPushClientMsg(ids, &message.SendChatMessage{
+	// gPushClientMsg(ids, &message.SendChatMessage{
+	// 	Message: msg,
+	// 	Type:    int64(_type),
+	// 	From:    customer.UniqueId,
+	// })
+	transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.ChatType, &message.SendChatMessage{
 		Message: msg,
 		Type:    int64(_type),
 		From:    customer.UniqueId,
-	})
+	}))
 	return nil
 }
 
@@ -156,11 +157,7 @@ func CustomerSyncInfo(strId string) *utils.CustomError {
 	sendData := map[string]string{
 		"wxid": m.UniqueId,
 	}
-	bytes, err := message.BuilderWebSocketPacket(message.FindFriendType, sendData)
-	if err != nil {
-		return utils.NewCustomError(http.StatusInternalServerError, err.Error())
-	}
 	ids, _ := biz.CustomerFindAccountIdsByCustomerId(m.Id)
-	gPushClientMsg(ids, bytes)
+	transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.FindFriendType, sendData))
 	return nil
 }

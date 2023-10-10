@@ -24,10 +24,6 @@ func (e *excel) cell() string {
 	return fmt.Sprintf("A%d", e.row)
 }
 
-func (e *excel) SetSheetHeader(headers *[]interface{}) error {
-	return e.SetSheetRow(headers)
-}
-
 func (e *excel) SetSheetRow(slice interface{}) error {
 	return e.excelFile.SetSheetRow("Sheet1", e.cell(), slice)
 }

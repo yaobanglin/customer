@@ -6,8 +6,6 @@ import (
 	"customer/mgr/vo"
 	"customer/model"
 	"customer/utils"
-	"fmt"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -57,18 +55,15 @@ func SalesOrderExcel(find *dto.FindDto, ctx *gin.Context) error {
 		return err
 	}
 	excel := NewExcel()
-	err = excel.SetSheetHeader(vo.SalesOrderVo_Header)
+	err = excel.SetSheetRow(vo.SalesOrderVo_Header)
 	if err != nil {
 		return err
 	}
 	for _, it := range salesOrders {
 		if it.CustomerId != 10000 {
-			vo := salesOrderToSalesOrderVo(&it)
-			excel.SetSheetRow(vo.ToExcelRow())
+			excel.SetSheetRow(salesOrderToSalesOrderVo(&it).ToExcelRow())
 		}
 	}
-	filename := "sales_orders_" + time.Now().Format("20060102150405") + ".xlsx"
-	ctx.Writer.Header().Add("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
-	ctx.Writer.Header().Add("Content-Type", "application/msexcel")
+	setExcelHttpHeader(ctx, "sales_orders")
 	return excel.Write(ctx.Writer)
 }
