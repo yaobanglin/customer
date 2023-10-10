@@ -5,6 +5,7 @@ import (
 	"customer/utils"
 	"encoding/json"
 	"fmt"
+	"math/rand"
 	"strings"
 	"time"
 
@@ -66,7 +67,8 @@ func (s *redisServcie) Set(key string, val interface{}, sec int32) error {
 		}
 		valstr = string(b)
 	}
-	return redisCache.Set(redisCache.Context(), key, valstr, time.Second*time.Duration(sec)).Err()
+	expiration := time.Second * time.Duration(sec+rand.Int31n(10))
+	return redisCache.Set(redisCache.Context(), key, valstr, expiration).Err()
 }
 
 func (s *redisServcie) Del(key ...string) error {

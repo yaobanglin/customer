@@ -2,7 +2,6 @@ package queue
 
 import (
 	"customer/cache"
-	"customer/message"
 	"customer/redis"
 	"customer/utils"
 	"encoding/json"
@@ -13,43 +12,6 @@ import (
 )
 
 var client = redis.NewRedisClient()
-var clientMsgQueue = NewRedisQueue("push:client:msg")
-
-func PublishClient(accountIds []int64, data interface{}) {
-	if len(accountIds) == 0 || data == nil {
-		return
-	}
-	msg := &EventMsg{
-		AccountIds: accountIds,
-	}
-	switch data.(type) {
-	case []byte:
-		msg.Data = data.([]byte)
-	case *message.SendChatMessage:
-		msg.Data, _ = message.BuilderWebSocketPacket(message.ChatType, data)
-	}
-	clientMsgQueue.Publish(msg)
-}
-
-func PublishClientEventMsg(event *EventMsg) {
-	if event == nil || len(event.AccountIds) == 0 || event.Data == nil {
-		return
-	}
-	clientMsgQueue.Publish(event)
-}
-
-func SubscribeClientMsg(f func(*EventMsg)) {
-	clientMsgQueue.Subscribe(func(data []byte) {
-		var eventMsg *EventMsg
-		err := json.Unmarshal(data, &eventMsg)
-		if err != nil {
-			logger.Error("SubscribeClientMsg->Unmarshal", err)
-		}
-		if f != nil {
-			f(eventMsg)
-		}
-	})
-}
 
 type Queue[T any] interface {
 	Publish(msg any)
