@@ -10,8 +10,10 @@ import (
 	"customer/server/biz"
 	"customer/transfer"
 	"customer/utils"
+	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -92,7 +94,7 @@ func CustomerListJoinAmount(find *dto.FindDto) (*vo.ListResponseVo[*vo.CustomerV
 }
 
 func CustomerExcel(find *dto.FindDto, ctx *gin.Context) error {
-	_, customers, err := customerDao.Find(find)
+	_, customers, err := customerDao.FindJoinAmount(find)
 	if err != nil {
 		return err
 	}
@@ -103,7 +105,7 @@ func CustomerExcel(find *dto.FindDto, ctx *gin.Context) error {
 	}
 	for _, it := range customers {
 		if it.Id != 10000 {
-			excel.SetSheetRow(customerToCustomerVo(&it).ToExcelRow())
+			excel.SetSheetRow(customerToCustomerVo1(&it).ToExcelRow())
 		}
 	}
 	setExcelHttpHeader(ctx, "customers")
@@ -132,11 +134,6 @@ func CustomerPushMsg(id int64, msg string) *utils.CustomError {
 		_type = message.ChatImgType
 	}
 	ids, _ := biz.CustomerFindAccountIdsByCustomerId(customer.Id)
-	// gPushClientMsg(ids, &message.SendChatMessage{
-	// 	Message: msg,
-	// 	Type:    int64(_type),
-	// 	From:    customer.UniqueId,
-	// })
 	transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.ChatType, &message.SendChatMessage{
 		Message: msg,
 		Type:    int64(_type),
@@ -160,4 +157,30 @@ func CustomerSyncInfo(strId string) *utils.CustomError {
 	ids, _ := biz.CustomerFindAccountIdsByCustomerId(m.Id)
 	transfer.PublishClientMsg(transfer.NewClientMsg(ids, message.FindFriendType, sendData))
 	return nil
+}
+
+func CustomerCreateAmountSnapshot() error {
+	return customerDao.CreateAmountSnapshot()
+}
+
+func CustomerSnapshotExcel(ctx *gin.Context, date time.Time) error {
+	customers, err := customerDao.FindAmountSnapshot(date)
+	if err != nil {
+		return err
+	}
+	excel := NewExcel()
+	err = excel.SetSheetRow(vo.CustomerVo_Header)
+	if err != nil {
+		return err
+	}
+	for _, it := range customers {
+		if it.Id != 10000 {
+			excel.SetSheetRow(customerToCustomerVo1(&it).ToExcelRow())
+		}
+	}
+	// setExcelHttpHeader(ctx, "customer_snapshots")
+	filename := "customer_snapshots_" + time.Now().Format("20060102") + ".xlsx"
+	ctx.Writer.Header().Add("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
+	ctx.Writer.Header().Add("Content-Type", "application/msexcel")
+	return excel.Write(ctx.Writer)
 }

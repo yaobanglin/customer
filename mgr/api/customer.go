@@ -6,6 +6,7 @@ import (
 	"customer/model"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -31,12 +32,25 @@ func customerExcel(c *gin.Context) {
 		respError(c, http.StatusBadRequest, err.Error())
 		return
 	}
+	find.Order = "a.status desc,b.amount,a.create_time desc"
 	err = biz.CustomerExcel(find, c)
 	if err != nil {
 		respError(c, http.StatusServiceUnavailable, err.Error())
 		return
 	}
 
+}
+
+func customerSnapshotExcel(c *gin.Context) {
+	date := time.Now()
+	if date.Hour() < 10 {
+		date.Add(time.Hour * -24)
+	}
+	err := biz.CustomerSnapshotExcel(c, date)
+	if err != nil {
+		respError(c, http.StatusServiceUnavailable, err.Error())
+		return
+	}
 }
 
 func customerPayment(c *gin.Context) {

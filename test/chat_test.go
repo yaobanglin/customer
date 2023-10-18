@@ -1,9 +1,7 @@
 package main
 
 import (
-	"customer/model"
 	"customer/server/chat"
-	"customer/server/dao"
 	"math/rand"
 	"regexp"
 	"strings"
@@ -43,15 +41,15 @@ func TestHelp(t *testing.T) {
 }
 
 func TestPayment(t *testing.T) {
-	paymentId := int64(9)
-	customerId := int64(124)
-	t.Log(dao.GetPaymentDao().Receiving(paymentId, "admin"))
-	t.Log(dao.GetPaymentDao().PayConfirmAmount(&model.Payment{
-		Id:         paymentId,
-		CustomerId: customerId,
-		PayAmount:  5000,
-		Note:       "xxxx",
-	}))
+	// paymentId := int64(9)
+	// customerId := int64(124)
+	// t.Log(dao.GetPaymentDao().Receiving(paymentId, "admin"))
+	// t.Log(dao.GetPaymentDao().PayConfirmAmount(&model.Payment{
+	// 	Id:         paymentId,
+	// 	CustomerId: customerId,
+	// 	PayAmount:  5000,
+	// 	Note:       "xxxx",
+	// }))
 }
 
 func TestXXX(t *testing.T) {

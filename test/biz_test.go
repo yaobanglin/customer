@@ -2,15 +2,15 @@ package main
 
 import (
 	"context"
+	_ "customer/dao"
+	"customer/dto"
 	"customer/message"
 	"customer/mgr/biz"
 	"customer/mgr/vo"
 	"customer/model"
 	"customer/queue"
 	serverbiz "customer/server/biz"
-	"customer/server/dao"
-	_ "customer/server/dao"
-	"customer/server/dto"
+	"customer/transfer"
 	"customer/utils"
 	"encoding/base64"
 	"encoding/json"
@@ -297,8 +297,8 @@ func TestRedisLock(t *testing.T) {
 }
 
 func TestXxx(t *testing.T) {
-	dao := dao.BaseDao[model.ClientAccount]{}
-	t.Log(dao.FindById(3))
+	// dao := dao.BaseDao[model.ClientAccount]{}
+	// t.Log(dao.FindById(3))
 }
 
 func TestPushClientMsg(t *testing.T) {
@@ -306,6 +306,5 @@ func TestPushClientMsg(t *testing.T) {
 		"wxid": "34586886972@chatroom",
 		// "wxid": "19388042421@chatroom",
 	}
-	bytes, _ := message.BuilderWebSocketPacket(message.FindFriendType, sendData)
-	queue.PublishClient([]int64{3}, bytes)
+	transfer.PublishClientMsg(transfer.NewClientMsg([]int64{3}, message.FindFriendType, sendData))
 }

@@ -17,7 +17,7 @@ type CustomerVo struct {
 	Updated  utils.JsonTime `json:"updateTime"`
 }
 
-var CustomerVo_Header = &[]interface{}{"id", "wxid", "name", "type", "group", "amount", "status", "last time"}
+var CustomerVo_Header = &[]interface{}{"id", "wxid", "name", "type", "group", "amount", "status", "last time", "create time"}
 
 func (vo *CustomerVo) ToExcelRow() *[]interface{} {
 	return &[]interface{}{
@@ -29,5 +29,6 @@ func (vo *CustomerVo) ToExcelRow() *[]interface{} {
 		vo.Amount,
 		vo.Status,
 		vo.Updated.String(),
+		vo.Created.String(),
 	}
 }

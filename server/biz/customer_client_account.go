@@ -2,11 +2,20 @@ package biz
 
 import (
 	"customer/cache"
+	"customer/utils"
 )
 
 func CustomerFindAccountIdsByCustomerId(customerId int64) (ids []int64, err error) {
-	groupIds, err := clientAccountGroupAccountIdsByGroupId(customerId)
-	ids = append(ids, groupIds...)
+	if utils.EnvBool("MULTI_ACCOUNT_ENABLE", false) {
+		groupAccountIds, err1 := clientAccountGroupAccountIdsByGroupId(customerId)
+		ids = append(ids, groupAccountIds...)
+		err = err1
+	} else {
+		m := CustomerFindById(customerId)
+		if m != nil {
+			ids = append(ids, m.ClientAccountId)
+		}
+	}
 	return
 }
 

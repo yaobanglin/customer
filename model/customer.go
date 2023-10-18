@@ -92,3 +92,15 @@ type CustomerAmount struct {
 func (ent *CustomerAmount) TableName() string {
 	return "customer_amounts"
 }
+
+type CustomerAmountSnapshot struct {
+	Id         int64     `db:"id"`
+	CustomerId int64     `db:"customer_id"`
+	Amount     float64   `db:"amount"`
+	Created    time.Time `db:"create_time;n_update"`
+	Updated    time.Time `db:"update_time"`
+}
+
+func (ent *CustomerAmountSnapshot) TableName() string {
+	return "customer_amount_snapshots"
+}

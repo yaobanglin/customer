@@ -1,13 +1,10 @@
 package main
 
 import (
-	"customer/model"
 	"customer/server/dao"
-	"customer/server/dto"
 
 	"math/rand"
 	"testing"
-	"time"
 )
 
 func TestCustomer(t *testing.T) {
@@ -88,45 +85,45 @@ func TestPayment1(t *testing.T) {
 	// if err != nil {
 	// 	return
 	// }
-	t.Log(dao.GetPaymentDao().Receiving(6, "admin"))
-	t.Log(dao.GetPaymentDao().PayConfirmAmount(&model.Payment{
-		Id:         6,
-		CustomerId: 112,
-		PayAmount:  1200,
-		Note:       "xxxx",
-	}))
+	// t.Log(dao.GetPaymentDao().Receiving(6, "admin"))
+	// t.Log(dao.GetPaymentDao().PayConfirmAmount(&model.Payment{
+	// 	Id:         6,
+	// 	CustomerId: 112,
+	// 	PayAmount:  1200,
+	// 	Note:       "xxxx",
+	// }))
 }
 
 func TestFindSalesOrder(t *testing.T) {
 	// tm := time.Now()
-	status := model.SalesOrderNotSettled
-	count, orders, err := dao.GetSalesOrderDao().Find(&dto.FindDto{
-		Status: &status,
-		// StartTime: &tm,
-		// EndTime: &tm,
-	})
-	t.Log(count, orders, err)
+	// status := model.SalesOrderNotSettled
+	// count, orders, err := dao.GetSalesOrderDao().Find(&dto.FindDto{
+	// 	Status: &status,
+	// 	// StartTime: &tm,
+	// 	// EndTime: &tm,
+	// })
+	// t.Log(count, orders, err)
 }
 
 func TestFindPayment(t *testing.T) {
 	// tm := time.Now()
-	status := int16(model.PaymentComplete)
-	count, models, err := dao.GetPaymentDao().Find(&dto.FindDto{
-		Status: &status,
-		// StartTime: &tm,
-		// EndTime: &tm,
-		PageSize: 1,
-	})
-	t.Log(count, models, err)
+	// status := int16(model.PaymentComplete)
+	// count, models, err := dao.GetPaymentDao().Find(&dto.FindDto{
+	// 	Status: &status,
+	// 	// StartTime: &tm,
+	// 	// EndTime: &tm,
+	// 	PageSize: 1,
+	// })
+	// t.Log(count, models, err)
 }
 
 func TestFindWaitAndReceiving1(t *testing.T) {
-	t.Log(dao.GetPaymentDao().FindWaitAndReceiving("admin", 0))
-	t.Log(time.Time{}.Unix())
+	// t.Log(dao.GetPaymentDao().FindWaitAndReceiving("admin", 0))
+	// t.Log(time.Time{}.Unix())
 }
 
 func TestFindCustomer1(t *testing.T) {
-	t.Log(dao.GetCustomerDao().Find(&dto.FindDto{}))
+	// t.Log(dao.GetCustomerDao().Find(&dto.FindDto{}))
 }
 
 func TestJson(t *testing.T) {

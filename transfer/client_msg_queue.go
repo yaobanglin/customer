@@ -10,6 +10,7 @@ import (
 var clientMsgQueue = queue.NewRedisQueue("push:client:msg")
 
 func PublishClientMsg(msg *ClientMsg) {
+	logger.Debug("PublishClientMsg", msg)
 	if msg == nil || len(msg.AccountIds) == 0 || msg.Data == nil {
 		return
 	}

@@ -29,23 +29,12 @@ func (h *addOrder) Analysis(instruct string) ([]string, error) {
 	if strings.Index(instruct, "⏰") != -1 {
 		return nil, errors.New("")
 	}
-	// reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s*([\d]*)\*([0-9]\.[0-9]{1,4}|[1-9]|10|10.0{1,4})$`)
 	reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s+([\d]*)\*([0-9]+\.[0-9]{1,5}|[0-9]+\.*[0-9]*)`)
 	instruct = strings.TrimSpace(instruct)
 	result := reg.FindAllStringSubmatch(instruct, -1)
 	if len(result) == 0 || len(result[0]) < 5 {
 		return nil, errors.New("")
 	}
-	// 	strPrice := result[0][4]
-	// 	price, err := strconv.ParseFloat(strPrice, 10)
-	// 	if err != nil {
-	// 		return nil, errors.New(fmt.Sprintf(`[骷髅]单价:'%s'格式错误,请使%sxx 50*4.5这种格式[骷髅]
-	// [%s]`, strPrice, result[0][0][:1], biz.RobotOutTime()))
-	// 	}
-	// 	if price <= 0 || price > 10.0 {
-	// 		return nil, errors.New(fmt.Sprintf(`[骷髅]单价:'%s'错误应大于0且不大于10,请使%sxx 50*4.5这种格式[骷髅]
-	// [%s]`, strPrice, result[0][0][:1], biz.RobotOutTime()))
-	// 	}
 	return result[0], nil
 }
 

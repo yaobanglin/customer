@@ -18,6 +18,7 @@ func Init(group *gin.RouterGroup) {
 
 	group.POST("customer/list", customerList)
 	group.POST("customer/excel", customerExcel)
+	group.GET("customer/snapshot/excel", customerSnapshotExcel)
 	group.POST("customer/payment", customerPayment)
 	group.PUT("customer/:id", customerUpdate)
 	group.PUT("customer/sync/info/:id", customerSyncInfo)

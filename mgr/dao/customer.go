@@ -136,3 +136,28 @@ func (s *CustomerDao) AddAmountTx(tx *worm.DbSession, id int64, amount float64) 
 	}
 	return rows, nil
 }
+
+func (s *CustomerDao) CreateAmountSnapshot() error {
+	return dao.Transactions(func(tx *worm.DbSession) error {
+		_, err := tx.DB().Exec("INSERT INTO customer_amount_snapshots(customer_id,amount,update_time) SELECT id,amount,update_time FROM customer_amounts")
+		return err
+	})
+}
+
+func (s *CustomerDao) FindAmountSnapshot(date time.Time) (models []model.Customer1, err error) {
+	table := worm.Table(model.CustomerTableName+" AS a").
+		Join("customer_amount_snapshots", "AS b", "a.id = b.customer_id").
+		Where("b.create_time > ?", date.Format("2006-01-02")).
+		And("b.create_time < ?", date.Add(time.Hour*24).Format("2006-01-02")).
+		Select("a.id as id",
+			"a.unique_id as unique_id",
+			"a.name as name",
+			"a.type as type",
+			"a.group_id as group_id",
+			"a.status as status",
+			"b.create_time as create_time",
+			"b.update_time as update_time",
+			"b.amount as amount").OrderBy("a.status desc,b.amount,a.create_time desc")
+	err = table.FindModel(&models)
+	return
+}
