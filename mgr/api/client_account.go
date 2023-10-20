@@ -33,6 +33,7 @@ func clientAccountUpdate(c *gin.Context) {
 		Type:     request.Type,
 		ClientId: request.ClientId,
 		Id:       c.Param("id"),
+		GroupId:  request.GroupId,
 	})
 	if err != nil {
 		respError(c, err.Code(), err.Error())
@@ -71,6 +72,7 @@ func clientAccountCreate(c *gin.Context) {
 		Type:     request.Type,
 		ClientId: request.ClientId,
 		UniqueId: request.UniqueId,
+		GroupId:  request.GroupId,
 	})
 	if err != nil {
 		respError(c, err.Code(), err.Error())

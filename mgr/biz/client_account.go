@@ -74,6 +74,7 @@ func ClientAccountUpdate(data *dto.ClientAccountCreateOrDto) *utils.CustomError 
 	m.Type = data.Type
 	m.Status = data.Status
 	m.ClientId = data.ClientId
+	m.GroupId = data.GroupId
 	_, err = clientAccountDao.Update(&m)
 	if err != nil {
 		return utils.NewCustomError(http.StatusInternalServerError, err.Error())
@@ -86,15 +87,17 @@ func ClientAccountCreate(dto *dto.ClientAccountCreateOrDto) *utils.CustomError {
 	m := model.ClientAccount{}
 	m.Name = dto.Name
 	m.Type = dto.Type
+	m.GroupId = dto.GroupId
 	m.Status = dto.Status
 	m.ClientId = dto.ClientId
 	m.UniqueId = dto.UniqueId
 	m.Updated = time.Now()
 	m.Created = time.Now()
-	_, err := clientAccountDao.Create(&m)
+	id, err := clientAccountDao.Create(&m)
 	if err != nil {
 		return utils.NewCustomError(http.StatusInternalServerError, err.Error())
 	}
-	cache.Del(cache.GenerateKey(model.ClientAccountTableName, dto.UniqueId))
+	cache.Del(cache.GenerateKey(model.ClientAccountTableName, dto.UniqueId),
+		cache.GenerateKey(model.ClientAccountTableName, id))
 	return nil
 }

@@ -6,6 +6,7 @@ const (
 	PaymentWait = int16(iota + 1)
 	PaymentReceiving
 	PaymentComplete
+	PaymentCancel
 )
 const PaymentTableName = "payments"
 

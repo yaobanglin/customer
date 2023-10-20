@@ -66,10 +66,11 @@ func ClientAuthCreate(dto *dto.ClientAuthCreateOrDto) *utils.CustomError {
 	m.UniqueId = dto.UniqueId
 	m.Updated = time.Now()
 	m.Created = time.Now()
-	_, err := clientAuthDao.Create(&m)
+	id, err := clientAuthDao.Create(&m)
 	if err != nil {
 		return utils.NewCustomError(http.StatusInternalServerError, err.Error())
 	}
-	cache.Del(cache.GenerateKey(model.ClientAuthTableName, dto.UniqueId))
+	cache.Del(cache.GenerateKey(model.ClientAuthTableName, dto.UniqueId),
+		cache.GenerateKey(model.ClientAuthTableName, id))
 	return nil
 }

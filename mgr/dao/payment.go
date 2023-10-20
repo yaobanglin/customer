@@ -62,6 +62,18 @@ func (s *PaymentDao) CreateAndConfirm(payment *model.Payment) (rows int64, err e
 	return
 }
 
+func (s *PaymentDao) PaymentCancel(id int64) (int64, error) {
+	dbPayment := s.FindById(id)
+	if dbPayment == nil || dbPayment.Status == model.PaymentComplete {
+		return 0, errors.New("Does not exist or has been processed")
+	}
+	dbPayment.Status = model.PaymentCancel
+	dbPayment.Updated = time.Now()
+	return worm.Model(dbPayment).
+		ID(dbPayment.Id).OmitALL().
+		AddField("status", "update_time").Update()
+}
+
 func (s *PaymentDao) PayConfirmAmount(payment *model.Payment) (rows int64, err error) {
 	payment.Status = model.PaymentComplete
 	payment.Updated = time.Now()

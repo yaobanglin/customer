@@ -91,6 +91,7 @@ type clientAccountUpdateReq struct {
 	Status   int16  `json:"status"`
 	Type     int16  `json:"type"`
 	ClientId int64  `json:"clientId"`
+	GroupId  int64  `json:"groupId"`
 }
 
 type clientAccountCreateReq struct {

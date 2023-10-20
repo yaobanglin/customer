@@ -149,6 +149,22 @@ func PaymentSaveVoucher(dto *dto.PaymentConfirmDto) (path string, err error) {
 	path = savePath
 	return
 }
+
+func PaymentCancel(id string) error {
+	dbId, err := DecodeInt64(id)
+	if err != nil {
+		return err
+	}
+	key := fmt.Sprintf("payment_%d", dbId)
+	gKeyLock.Lock(key)
+	defer gKeyLock.Unlock(key)
+	rows, err := paymentDao.PaymentCancel(dbId)
+	if err == nil && rows == 0 {
+		return errors.New("fail")
+	}
+	return err
+}
+
 func PaymentConfirm(dto *dto.PaymentConfirmDto) error {
 	dbId, err := DecodeInt64(dto.Id)
 	if err != nil {
@@ -166,12 +182,15 @@ func PaymentConfirm(dto *dto.PaymentConfirmDto) error {
 		Note:      dto.Note,
 		Voucher:   path,
 	}
+	key := fmt.Sprintf("payment_%d", dbId)
+	gKeyLock.Lock(key)
+	defer gKeyLock.Unlock(key)
 	rows, err := paymentDao.PayConfirmAmount(payment)
 	if err != nil {
 		return err
 	}
 	if rows == 0 {
-		return errors.New("")
+		return errors.New("fail")
 	}
 	PaymentSendMsg(payment, dto.Voucher)
 	return err

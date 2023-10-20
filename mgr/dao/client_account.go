@@ -20,5 +20,5 @@ func (s *ClientAccountDao) Find(f *dto.FindDto) (count int64, models []model.Cli
 
 func (s *ClientAccountDao) Update(m *model.ClientAccount) (int64, error) {
 	m.Updated = time.Now()
-	return worm.Model(m).ID(m.Id).OmitALL().AddField("name", "type", "status", "update_time", "client_id").Update()
+	return worm.Model(m).ID(m.Id).OmitALL().AddField("name", "type", "status", "update_time", "client_id", "group_id").Update()
 }

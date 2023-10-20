@@ -37,6 +37,7 @@ type ClientAccountCreateOrDto struct {
 	Id       string
 	Name     string
 	UniqueId string
+	GroupId  int64
 	Status   int16
 	Type     int16
 	ClientId int64

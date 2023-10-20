@@ -3,6 +3,7 @@ package biz
 import (
 	"customer/mgr/vo"
 	"customer/server/biz"
+	"customer/sync"
 	"errors"
 	"fmt"
 	"time"
@@ -13,6 +14,8 @@ import (
 
 const HashId_Salt = "fdefawfe13"
 const HashId_MinLength = 6
+
+var gKeyLock = sync.NewLocalKeyLock()
 
 func EncodeInt64(data int64) string {
 	hd := hashids.NewData()
