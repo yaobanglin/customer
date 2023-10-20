@@ -39,10 +39,8 @@ func CustomerCreate(customer *model.Customer, amount float64) (id int64, err err
 	customer.Status = model.CustomerStatusOn
 	id, err = dao.GetCustomerDao().Create(customer, amount)
 	if err == nil {
-		if err == nil {
-			cache.Del(cache.GenerateKey(model.CustomerTableName, customer.UniqueId),
-				cache.GenerateKey(model.CustomerTableName, id))
-		}
+		cache.Del(cache.GenerateKey(model.CustomerTableName, customer.UniqueId),
+			cache.GenerateKey(model.CustomerTableName, id))
 	}
 	return
 }
