@@ -51,6 +51,6 @@ func (h *clOrder) Describe() string {
 	return "/cl 取消上一笔"
 }
 func init() {
-	registerHandle("/cancel", &cancelOrder{})
-	registerHandle("/cl", &clOrder{})
+	// registerHandle("/cancel", &cancelOrder{})
+	// registerHandle("/cl", &clOrder{})
 }
