@@ -74,8 +74,7 @@ func (c *client) SendMsg(msg interface{}) bool {
 
 func (c *client) poll() {
 	defer utils.RecoverListen("client poll", func() {
-		gClientMgr.Remove(c)
-		if c.accountId != 0 {
+		if gClientMgr.Remove(c) {
 			biz.ClientAccountOffline(c.accountId)
 		}
 		logger.Warn(c, c.account, "close connection to ", c.remoteIp)

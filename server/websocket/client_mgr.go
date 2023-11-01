@@ -35,16 +35,18 @@ func (mgr *ClientMgr) Put(c *client) {
 	mgr.clients[c.accountId] = c
 }
 
-func (mgr *ClientMgr) Remove(c *client) {
+func (mgr *ClientMgr) Remove(c *client) bool {
 	if c.token == nil || !c.hasInit() {
-		return
+		return false
 	}
 	mgr.Mutex.Lock()
 	defer mgr.Mutex.Unlock()
 	it, ok := mgr.clients[c.accountId]
 	if ok && it == c {
 		delete(mgr.clients, c.accountId)
+		return true
 	}
+	return false
 }
 
 func (mgr *ClientMgr) Start() {

@@ -63,13 +63,13 @@ func (h *setHandle) setCustomerInfo(data *ChatData, _type int, group string) (er
 }
 func (h *setHandle) Handle(data *ChatData) string {
 	_type, err := strconv.Atoi(data.Args[0])
-	group := data.Args[1]
-	if len(group) == 0 {
-		group = data.Args[0]
-	}
 	if err != nil {
 		logger.Error("set ", data.Args, err)
 		return ""
+	}
+	group := data.Args[1]
+	if len(group) == 0 {
+		group = data.Args[0]
 	}
 	switch _type {
 	case 0:
@@ -93,8 +93,10 @@ func (h *setHandle) Handle(data *ChatData) string {
 
 func (h *setHandle) Authority(data *ChatData) bool {
 	if data.Waiter == nil ||
-		data.Waiter.Status == model.WaiterStatusOff ||
-		data.Waiter.Type != model.WaiterTypesMgr {
+		data.Waiter.Status == model.WaiterStatusOff {
+		return false
+	}
+	if data.Args[0] != "0" && data.Waiter.Type != model.WaiterTypesMgr {
 		return false
 	}
 	return true
