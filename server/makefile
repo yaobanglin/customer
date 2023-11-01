@@ -15,7 +15,7 @@ dev: build
 	ssh ubuntu@${ADDR_T} ${BUILD_T}
 
 BUILD_PRO="cd /data/work/server-wxrobot && ls -ll && sudo docker build -t server-wxrobot:${version} . && sudo docker images | grep server-wxrobot && sudo rm -f server-wxrobot && sudo echo version=${version} >.env "
-pro: build
+prod: build
 	scp server-wxrobot ubuntu@18.162.96.202:/data/work/server-wxrobot
 	rm -f server-wxrobot
 	ssh ubuntu@18.162.96.202 ${BUILD_PRO}

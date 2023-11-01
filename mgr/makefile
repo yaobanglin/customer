@@ -15,7 +15,7 @@ dev: build
 	ssh ubuntu@${ADDR_T} ${BUILD_T}
 
 BUILD_PRO="cd /data/work/api-wxrobot && ls -ll && sudo docker build -t api-wxrobot:${version} . && sudo docker images | grep api-wxrobot && sudo rm -f api-wxrobot && sudo echo version=${version} >.env "
-pro: build
+prod: build
 	scp api-wxrobot ubuntu@18.162.96.202:/data/work/api-wxrobot
 	rm -f api-wxrobot
 	ssh ubuntu@18.162.96.202 ${BUILD_PRO}
