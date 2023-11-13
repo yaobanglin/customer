@@ -83,13 +83,13 @@ func (biz *defaultConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 	url := fmt.Sprintf("%s/api/group_inner_http/auto/settled_order", utils.EnvString("CONFIRM_ORDER_AUTH_HOST", "http://api.ttcard.store"))
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(datas))
 	if err != nil {
-		logger.Error(err)
+		logger.Error("NewRequest", err)
 		return false, err
 	}
 	req.Header.Add("Content-Type", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {
-		logger.Error(err)
+		logger.Error("client.Do", err)
 		return false, err
 	}
 	if resp.StatusCode != http.StatusOK {
@@ -99,12 +99,16 @@ func (biz *defaultConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 	datas, err = biz.readAll(resp)
 	err = json.Unmarshal(datas, &confirmOrderResp)
 	if err != nil {
-		logger.Error(err)
+		logger.Error("Unmarshal", err, string(datas))
 		return false, err
 	}
 	if confirmOrderResp.Code != 1 {
-		logger.Error(confirmOrderResp)
-		return false, errors.New(confirmOrderResp.Message)
+		logger.Error(&confirmOrderResp, string(datas))
+		message := confirmOrderResp.Message
+		if len(message) == 0 {
+			message = fmt.Sprintf("code = %d", confirmOrderResp.Code)
+		}
+		return false, errors.New(message)
 	}
 	return true, nil
 }

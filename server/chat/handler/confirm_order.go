@@ -26,7 +26,7 @@ func (h *confirmOrder) Analysis(instruct string) ([]string, error) {
 	if strings.Index(instruct, "⏰") != -1 {
 		return nil, errors.New("")
 	}
-	reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s+([\d]*)\*([0-9]+\.[0-9]{1,5}|[0-9]+\.*[0-9]*)#([0-9a-zA-Z]{6})`)
+	reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s+([\d]*)\*([0-9]+\.[0-9]{1,5}|[0-9]+\.*[0-9]*)#([0-9a-zA-Z]{6}|000)`)
 	instruct = strings.TrimSpace(instruct)
 	result := reg.FindAllStringSubmatch(instruct, -1)
 	if len(result) == 0 || len(result[0]) < 5 {
@@ -68,15 +68,16 @@ func (h *confirmOrder) Handle(data *ChatData) string {
 	if err != nil {
 		return err.Error()
 	}
-	ok, err := h.biz.Do(confirmOrder)
-	if err != nil {
-		logger.Error(*data, err)
-		return fmt.Sprintf(`[骷髅]记账失败: %s[骷髅]
+	if !strings.EqualFold(confirmOrder.No, "000") {
+		ok, err := h.biz.Do(confirmOrder)
+		if err != nil {
+			logger.Error(*data, err)
+			return fmt.Sprintf(`[骷髅]记账失败: %s[骷髅]
 [%s]`, err.Error(), biz.RobotOutTime())
-	}
-
-	if !ok {
-		return ""
+		}
+		if !ok {
+			return ""
+		}
 	}
 	salesOrder := &model.SalesOrder{
 		CustomerId:      data.Customer.Id,
