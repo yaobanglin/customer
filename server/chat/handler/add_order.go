@@ -102,11 +102,13 @@ func (h *subOrder) Describe() string {
 }
 
 func init() {
-	// instructErr := errors.New("instruct error")
-	// registerHandle("+", &addOrder{instructErr: instructErr})
-	// registerHandle("-", &subOrder{
-	// 	addOrder: addOrder{
-	// 		instructErr: instructErr,
-	// 	},
-	// })
+	if utils.EnvInt("ORDER_HANDLE_TYPE", 1) == 0 {
+		instructErr := errors.New("instruct error")
+		registerHandle("+", &addOrder{instructErr: instructErr})
+		registerHandle("-", &subOrder{
+			addOrder: addOrder{
+				instructErr: instructErr,
+			},
+		})
+	}
 }

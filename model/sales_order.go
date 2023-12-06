@@ -16,6 +16,7 @@ type SalesOrder struct {
 	CreateId        int64     `db:"create_id"`
 	ClientAccountId int64     `db:"client_account_id"`
 	OrderNo         string    `db:"order_no"`
+	ConfirmNo       string    `db:"confirm_no"`
 	Product         string    `db:"product"`
 	Price           float64   `db:"price"`
 	Num             int64     `db:"num"`

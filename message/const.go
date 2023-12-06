@@ -10,6 +10,7 @@ const (
 	SelfInfoType
 	MsgClearType
 	ChatRoomMembersType
+	AckType
 )
 
 const (

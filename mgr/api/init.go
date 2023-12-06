@@ -7,6 +7,7 @@ func Init(group *gin.RouterGroup) {
 	group.Use(TokenMiddleware)
 	group.POST("order/list", salesOrderList)
 	group.POST("order/excel", salesOrderExcel)
+	group.PUT("order/process/data", salesOrderProcessData)
 	// group.PUT("order/settlement/:id", salesOrderSettlement)
 	// group.PUT("order/settlement/all", salesOrderSettlementAll)
 

@@ -14,14 +14,15 @@ var salesOrderDao = dao.SalesOrderDao{}
 
 func salesOrderToSalesOrderVo(salesOrder *model.SalesOrder) *vo.SalesOrderVo {
 	vo := &vo.SalesOrderVo{
-		Id:      EncodeInt64(salesOrder.Id),
-		OrderNo: salesOrder.OrderNo,
-		Product: salesOrder.Product,
-		Price:   utils.FormatFloat(salesOrder.Price),
-		Num:     salesOrder.Num,
-		Amount:  utils.FormatFloat(salesOrder.Amount),
-		Status:  salesOrder.Status,
-		Created: utils.ToJsonTime(salesOrder.Created),
+		Id:        EncodeInt64(salesOrder.Id),
+		OrderNo:   salesOrder.OrderNo,
+		Product:   salesOrder.Product,
+		ConfirmNo: salesOrder.ConfirmNo,
+		Price:     utils.FormatFloat(salesOrder.Price),
+		Num:       salesOrder.Num,
+		Amount:    utils.FormatFloat(salesOrder.Amount),
+		Status:    salesOrder.Status,
+		Created:   utils.ToJsonTime(salesOrder.Created),
 	}
 	findCustomerAndCreateVo(salesOrder.CustomerId, salesOrder.CreateId, &vo.CustomerAndCreateVo)
 	return vo
@@ -66,4 +67,8 @@ func SalesOrderExcel(find *dto.FindDto, ctx *gin.Context) error {
 	}
 	setExcelHttpHeader(ctx, "sales_orders")
 	return excel.Write(ctx.Writer)
+}
+
+func SalesOrderProcessData() {
+	salesOrderDao.ProcessData()
 }

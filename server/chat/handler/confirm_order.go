@@ -54,6 +54,7 @@ func (h *confirmOrder) parse(data *ChatData) (*biz.ConfirmOrder, error) {
 	no := data.Args[4]
 	num *= h.base
 	return &biz.ConfirmOrder{
+		Id:               data.Id,
 		No:               no,
 		Product:          product,
 		Num:              num,
@@ -83,6 +84,7 @@ func (h *confirmOrder) Handle(data *ChatData) string {
 		CustomerId:      data.Customer.Id,
 		CreateId:        data.Waiter.Id,
 		OrderNo:         fmt.Sprintf("%d", data.Id),
+		ConfirmNo:       confirmOrder.No,
 		ClientAccountId: data.AccountId,
 		Product:         confirmOrder.Product,
 		Num:             confirmOrder.Num,
@@ -115,15 +117,17 @@ func (h *confirmOrder) Describe() string {
 }
 
 func init() {
-	confirmOrderBiz := biz.NewConfirmOrderBiz()
-	add := &confirmOrder{
-		biz:  confirmOrderBiz,
-		base: 1,
+	if utils.EnvInt("ORDER_HANDLE_TYPE", 1) == 1 {
+		confirmOrderBiz := biz.NewConfirmOrderBiz()
+		add := &confirmOrder{
+			biz:  confirmOrderBiz,
+			base: 1,
+		}
+		sub := &confirmOrder{
+			biz:  confirmOrderBiz,
+			base: -1,
+		}
+		registerHandle("+", add)
+		registerHandle("-", sub)
 	}
-	sub := &confirmOrder{
-		biz:  confirmOrderBiz,
-		base: -1,
-	}
-	registerHandle("+", add)
-	registerHandle("-", sub)
 }

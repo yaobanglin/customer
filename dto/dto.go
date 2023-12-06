@@ -20,6 +20,7 @@ type FindDto struct {
 	Page        int64
 	PageSize    int64
 	Keyword     string
+	Keyword1    string
 	Type        *int16
 	Order       string
 	Group       string

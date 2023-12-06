@@ -19,6 +19,7 @@ type keywordReqeust struct {
 type listReqeust struct {
 	pageReqeust
 	keywordReqeust
+	Keyword1  string          `json:"keyword1"`
 	Type      *int16          `json:"type"`
 	Status    *int16          `json:"status"`
 	StartDate *utils.JsonTime `json:"startDate"`
@@ -41,6 +42,7 @@ func makeFindReportDto(c *gin.Context) (*dto.FindDto, error) {
 		PageSize:  request.PageSize,
 		Type:      request.Type,
 		Group:     strings.TrimSpace(request.Group),
+		Keyword1:  strings.TrimSpace(request.Keyword1),
 	}
 	find.Language = c.GetHeader("Accept-Language")
 	return find, nil

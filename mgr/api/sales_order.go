@@ -38,6 +38,10 @@ func salesOrderExcel(c *gin.Context) {
 	}
 }
 
+func salesOrderProcessData(c *gin.Context) {
+	biz.SalesOrderProcessData()
+}
+
 // func salesOrderSettlement(c *gin.Context) {
 // 	id, err := biz.DecodeInt64(c.Param("id"))
 // 	if err != nil {
