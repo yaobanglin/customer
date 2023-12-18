@@ -30,7 +30,7 @@ func (h *addOrder) Analysis(instruct string) ([]string, error) {
 		return nil, errors.New("")
 	}
 	reg := regexp.MustCompile(`^(\+|\-)([\S]*)\s+([\d]*)\*([0-9]+\.[0-9]{1,5}|[0-9]+\.*[0-9]*)`)
-	instruct = strings.TrimSpace(instruct)
+	// instruct = strings.TrimSpace(instruct)
 	result := reg.FindAllStringSubmatch(instruct, -1)
 	if len(result) == 0 || len(result[0]) < 5 {
 		return nil, errors.New("")
@@ -77,9 +77,11 @@ func (h *addOrder) Handle(data *ChatData) string {
 		logger.Error(*data, err)
 		return ""
 	}
+	balanceAmount, _ := biz.CustomerFindAmount(data.Customer.Id)
 	return fmt.Sprintf(`%s%s %d*%s=%s
 Total:%s
 [玫瑰]已记帐[玫瑰]
+[咖啡]Prepayments:%s[咖啡]
 ID:[%s]
 [%s]`,
 		data.Args[0][0:1],
@@ -89,6 +91,7 @@ ID:[%s]
 		utils.FormatFloat(salesOrder.Amount),
 		utils.FormatFloat(biz.SalesOrderNotSettledAmount(data.Customer.Id)),
 		// data.Sender,
+		utils.FormatFloat(balanceAmount),
 		data.Waiter.Name,
 		biz.RobotOutTime())
 }

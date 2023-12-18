@@ -86,7 +86,7 @@ func chatHandler(accountId int64, msg *message.RecvChatMessage) (err error) {
 	if cache.GetInt(key, 0) != 0 { //已处理过的消息不在处理
 		return
 	}
-	cache.Set(key, 1, 60*60*24)
+	cache.Set(key, 1, 60*60*24*2)
 	switch msg.Type {
 	case message.ChatTextType:
 		return ChatInstruct(accountId, msg)

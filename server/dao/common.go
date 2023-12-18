@@ -12,6 +12,7 @@ var gWaiterDao = &waiterDao{}
 var gClientAuthDao = &clientAuthDao{}
 var gClientAccountDao = &clientAccountDao{}
 var gCustomerClientAccountDao = &customerClientAccountDao{}
+var gSalesCardDao = &salesCardDao{}
 
 func GetCustomerDao() *customerDao {
 	return gCustomerDao
@@ -43,4 +44,8 @@ func GetCustomerClientAccountDao() *customerClientAccountDao {
 
 func GetKeyLock() sync.IKeyLock {
 	return gKeyLock
+}
+
+func GetSalesCardDao() *salesCardDao {
+	return gSalesCardDao
 }

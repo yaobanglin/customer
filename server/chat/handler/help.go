@@ -22,7 +22,7 @@ func (h *help) Authority(data *ChatData) bool {
 func (h *help) Handle(data *ChatData) string {
 	logger.Info("help Handle", data)
 	arr := []string{}
-	for _, it := range ChatHandles() {
+	for _, it := range gChatHandleMaps {
 		if it.Authority(data) {
 			if desc := it.Describe(); len(desc) > 0 {
 				arr = append(arr, it.Describe())

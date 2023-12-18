@@ -64,22 +64,7 @@ func (h *confirmOrder) parse(data *ChatData) (*biz.ConfirmOrder, error) {
 	}, nil
 }
 
-func (h *confirmOrder) Handle(data *ChatData) string {
-	confirmOrder, err := h.parse(data)
-	if err != nil {
-		return err.Error()
-	}
-	if !strings.EqualFold(confirmOrder.No, "000") {
-		ok, err := h.biz.Do(confirmOrder)
-		if err != nil {
-			logger.Error(*data, err)
-			return fmt.Sprintf(`[骷髅]记账失败: %s[骷髅]
-[%s]`, err.Error(), biz.RobotOutTime())
-		}
-		if !ok {
-			return ""
-		}
-	}
+func (h *confirmOrder) noConfirmOrder(data *ChatData, confirmOrder *biz.ConfirmOrder) string {
 	salesOrder := &model.SalesOrder{
 		CustomerId:      data.Customer.Id,
 		CreateId:        data.Waiter.Id,
@@ -92,14 +77,16 @@ func (h *confirmOrder) Handle(data *ChatData) string {
 	}
 	amount := decimal.NewFromFloat(salesOrder.Price).Mul(decimal.NewFromFloat(float64(salesOrder.Num)))
 	salesOrder.Amount, _ = amount.Float64()
-	_, err = biz.SalesOrderCreate(salesOrder)
+	_, err := biz.SalesOrderCreate(salesOrder)
 	if err != nil {
 		logger.Error(*data, err)
 		return ""
 	}
+	balanceAmount, _ := biz.CustomerFindAmount(data.Customer.Id)
 	return fmt.Sprintf(`%s%s %d*%s=%s
 Total:%s
 [玫瑰]已记帐[玫瑰]
+[咖啡]Prepayments:%s[咖啡]
 ID:[%s]
 [%s]`,
 		data.Args[0],
@@ -108,8 +95,62 @@ ID:[%s]
 		utils.FormatFloat(salesOrder.Price),
 		utils.FormatFloat(salesOrder.Amount),
 		utils.FormatFloat(biz.SalesOrderNotSettledAmount(data.Customer.Id)),
+		utils.FormatFloat(balanceAmount),
 		data.Waiter.Name,
 		biz.RobotOutTime())
+}
+
+func (h *confirmOrder) checkSalesCard(data *ChatData, confirmOrderNo string) error {
+	if !utils.EnvBool("SALES_CARD_CHECK", false) {
+		return nil
+	}
+	salesCards, _ := biz.GetSalesCardByOrderNo(data.Customer.Id, confirmOrderNo)
+	if len(salesCards) == 0 {
+		return errors.New(fmt.Sprintf(`当前群内未发此卡
+请检查%s流水号是否加错群`, confirmOrderNo))
+	}
+	if utils.EnvBool("SALES_CARD_CHECK_WAITER", true) {
+		for _, salesCard := range salesCards {
+			if salesCard.CreateId == data.Waiter.Id {
+				return nil
+			}
+		}
+		return errors.New(fmt.Sprintf(`请检查%s流水号是否为你发的卡
+ID:[%s]`, confirmOrderNo, data.Waiter.Name))
+	}
+	return nil
+}
+
+func (h *confirmOrder) errors(confirmOrder *biz.ConfirmOrder, err string) string {
+	return fmt.Sprintf(`[骷髅]记账失败[骷髅]
+%s
+[%s]`, err, biz.RobotOutTime())
+}
+func (h *confirmOrder) Handle(data *ChatData) string {
+	confirmOrder, err := h.parse(data)
+	if err != nil {
+		return err.Error()
+	}
+
+	if strings.EqualFold(confirmOrder.No, "000") {
+		return h.noConfirmOrder(data, confirmOrder)
+	}
+
+	err = h.checkSalesCard(data, confirmOrder.No)
+	if err != nil {
+		return h.errors(confirmOrder, err.Error())
+	}
+
+	ok, err := h.biz.Do(confirmOrder)
+	if err != nil {
+		logger.Error(*data, err)
+		return h.errors(confirmOrder, err.Error())
+	}
+
+	if ok {
+		return h.noConfirmOrder(data, confirmOrder)
+	}
+	return ""
 }
 
 func (h *confirmOrder) Describe() string {

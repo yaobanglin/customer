@@ -3,6 +3,7 @@ package handler
 import (
 	"customer/client/transfer"
 	"customer/message"
+	"regexp"
 	"strings"
 )
 
@@ -16,6 +17,15 @@ func chatHandler(_type int, data *message.RecvChatMessage) {
 		for _, prefix := range prefixs {
 			if strings.HasPrefix(data.Message, prefix) {
 				// logger.Debug("chatHandler", data.From, data.Sender, data.Type, data.Message)
+				transfer.SendWebSocket(message.ChatType, data)
+			}
+		}
+		regexps := []string{
+			`^([A-Z0-9]{16})\s+([\d]+\.*[\d]*[A-Z]+)\s+#([0-9a-zA-Z]{6})$`,
+		}
+		for _, it := range regexps {
+			reg := regexp.MustCompile(it)
+			if len(reg.FindAllStringSubmatch(data.Message, -1)) > 0 {
 				transfer.SendWebSocket(message.ChatType, data)
 			}
 		}

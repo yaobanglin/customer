@@ -3,7 +3,6 @@ package chat
 import (
 	"customer/server/biz"
 	"customer/server/chat/handler"
-	"strings"
 
 	"github.com/jander/golog/logger"
 )
@@ -18,14 +17,7 @@ type ChatMsg struct {
 }
 
 func (c *ChatMsg) Execute() string {
-	var h handler.ChatHandle
-	switch c.Content[0:1] {
-	case "+", "-":
-		h = handler.ChatHandles()[c.Content[0:1]]
-	default:
-		cmd := strings.ToLower(strings.Split(c.Content, " ")[0])
-		h = handler.ChatHandles()[cmd]
-	}
+	h := handler.FindChatHandle(c.Content)
 	if h == nil {
 		return ""
 	}

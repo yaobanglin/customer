@@ -65,13 +65,13 @@ func (biz *testConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 }
 
 func NewConfirmOrderBiz() ConfirmOrderBiz {
-	return &defaultConfirmOrderBiz{}
+	return &thirdPartyConfirmOrderBiz{}
 }
 
-type defaultConfirmOrderBiz struct {
+type thirdPartyConfirmOrderBiz struct {
 }
 
-func (biz *defaultConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
+func (biz *thirdPartyConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 	data := map[string]any{
 		"authCode":        utils.EnvString("CONFIRM_ORDER_AUTH_CODE", "OAR_s8d4DGCnD00Vz9ejwXDz"),
 		"authKey":         utils.EnvString("CONFIRM_ORDER_AUTH_KEY", "58IB7XoeNdFHalVVHfKloftszOtS5DnV"),
@@ -114,7 +114,7 @@ func (biz *defaultConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 	return true, nil
 }
 
-func (biz *defaultConfirmOrderBiz) readAll(resp *http.Response) (bytes []byte, err error) {
+func (biz *thirdPartyConfirmOrderBiz) readAll(resp *http.Response) (bytes []byte, err error) {
 	defer resp.Body.Close()
 	if strings.Contains(resp.Header.Get("content-encoding"), "gzip") {
 		compressedReader, err1 := gzip.NewReader(resp.Body)
