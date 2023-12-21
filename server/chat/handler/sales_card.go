@@ -17,7 +17,7 @@ type salesCard struct {
 
 func (h *salesCard) Analysis(instruct string) ([]string, error) {
 	instruct = strings.TrimSpace(instruct)
-	reg := regexp.MustCompile(`^([A-Z0-9]{16})\s+([\d]+\.*[\d]*[A-Z]+)\s+#([0-9a-zA-Z]{6})$`)
+	reg := regexp.MustCompile(`^([a-zA-Z0-9\s\-]{10,})\s+([\d]+\.*[\d]*[A-Z\-a-z]+)\s+#([0-9a-zA-Z]{6})$`)
 	result := reg.FindAllStringSubmatch(instruct, -1)
 	if len(result) == 0 || len(result[0]) < 4 {
 		return nil, errors.New("")

@@ -21,7 +21,7 @@ func chatHandler(_type int, data *message.RecvChatMessage) {
 			}
 		}
 		regexps := []string{
-			`^([A-Z0-9]{16})\s+([\d]+\.*[\d]*[A-Z]+)\s+#([0-9a-zA-Z]{6})$`,
+			`^([a-zA-Z0-9\s\-]{10,})\s+([\d]+\.*[\d]*[A-Z\-a-z]+)\s+#([0-9a-zA-Z]{6})$`,
 		}
 		for _, it := range regexps {
 			reg := regexp.MustCompile(it)
