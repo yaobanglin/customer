@@ -35,10 +35,10 @@ func FindReportDtoMakeWhere(f *dto.FindDto) *worm.DbWhere {
 	return where
 }
 
-func findWhere[T any](where *worm.DbWhere, page, pageSize int64, order, tableName string) (count int64, models []T, err error) {
-	table := worm.Table(tableName).SetWhere(where)
-	return find[T](table, page, pageSize, order)
-}
+// func findWhere[T any](where *worm.DbWhere, page, pageSize int64, order, tableName string) (count int64, models []T, err error) {
+// 	table := worm.Table(tableName).SetWhere(where)
+// 	return find[T](table, page, pageSize, order)
+// }
 
 func find[T any](table *worm.DbTable, page, pageSize int64, order string, fileds ...string) (count int64, models []T, err error) {
 	var counts []int64

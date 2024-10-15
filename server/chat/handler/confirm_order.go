@@ -112,11 +112,20 @@ func (h *confirmOrder) checkSalesCard(data *ChatData, confirmOrderNo string) err
 	if utils.EnvBool("SALES_CARD_CHECK_WAITER", true) {
 		for _, salesCard := range salesCards {
 			if salesCard.CreateId == data.Waiter.Id {
-				return nil
+				// return nil
+				goto CHECK_CONFIRMNO
 			}
 		}
 		return errors.New(fmt.Sprintf(`请检查%s流水号是否为你发的卡
 ID:[%s]`, confirmOrderNo, data.Waiter.Name))
+	}
+CHECK_CONFIRMNO:
+	if utils.EnvBool("SALES_ORDER_CHECK_CONFIRMNO", true) {
+		salesOrders, _ := biz.GetSalesOrderByConfirmNo(data.Customer.Id, confirmOrderNo)
+		if len(salesOrders) > 0 {
+			return errors.New(fmt.Sprintf(`%s流水号已记账，请检查是否重复使用或改用000
+ID:[%s]`, confirmOrderNo, data.Waiter.Name))
+		}
 	}
 	return nil
 }

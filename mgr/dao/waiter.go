@@ -43,5 +43,5 @@ func (s *WaiterDao) Create(m *model.Waiter) (int64, error) {
 
 func (s *WaiterDao) Update(m *model.Waiter) (int64, error) {
 	m.Updated = time.Now()
-	return worm.Model(m).ID(m.Id).OmitALL().AddField("unique_id", "name", "status", "update_time").Update()
+	return worm.Model(m).ID(m.Id).OmitALL().AddField("unique_id", "name", "status", "update_time", "type").Update()
 }

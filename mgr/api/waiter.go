@@ -34,6 +34,7 @@ func waiterCreate(c *gin.Context) {
 		Name:     strings.TrimSpace(request.Name),
 		UniqueId: strings.TrimSpace(request.UniqueId),
 		Status:   request.Status,
+		Type:     request.Type,
 	}
 	err = biz.WaiterCreate(waiter)
 	if err != nil {
@@ -58,6 +59,7 @@ func waiterUpdate(c *gin.Context) {
 		UniqueId: request.UniqueId,
 		Status:   request.Status,
 		Id:       id,
+		Type:     request.Type,
 	}
 	err := biz.WaiterUpdate(waiter)
 	if err != nil {

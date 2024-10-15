@@ -131,7 +131,11 @@ func (c *client) handlerInitToken(msg *message.Message) error {
 	c.token.T = int32(clientAccount.Type)
 	logger.Info(c, utils.FormatMac(c.token.M), c.remoteIp, "init ", c.account)
 	gClientMgr.Put(c)
-	bytes, _ := message.BuilderWebSocketPacket(message.SelfInfoType, nil)
+	bytes, _ := message.BuilderWebSocketPacket(message.ConfigType, message.ClientConfig{
+		ChatMsgRegexps: message.ChatMsgRegexps,
+	})
+	c.SendMsg(bytes)
+	bytes, _ = message.BuilderWebSocketPacket(message.SelfInfoType, nil)
 	c.SendMsg(bytes)
 	return nil
 }

@@ -114,6 +114,27 @@ func (s *salesOrderDao) StatNotSettled(customerId int64) ([]model.SalesOrder, er
 		GroupBy("product,price").OrderBy("product").FindModel(&salesOrders)
 	return salesOrders, err
 }
+
+func (s *salesOrderDao) GetSalesOrderByConfirmNo(customerId int64, confirmNo string) ([]model.SalesOrder, error) {
+	salesOrders := []model.SalesOrder{}
+	err := worm.Table(model.SalesOrderTableName).
+		Select("*").
+		Where(dao.SQL_CUSTOMER_ID_EQUAL, customerId).
+		And("confirm_no = ?", confirmNo).
+		FindModel(&salesOrders)
+	return salesOrders, err
+}
+
+func (s *salesOrderDao) StatNotSettled1(customerId int64) ([]model.SalesOrder, error) {
+	salesOrders := []model.SalesOrder{}
+	err := worm.Table(model.SalesOrderTableName).
+		Select("customer_id", "product", "price", "sum(num) as num", "sum(amount) as amount").
+		Where(dao.SQL_CUSTOMER_ID_EQUAL, customerId).
+		And(dao.SQL_STATUS_EQUAL, model.SalesOrderNotSettled).
+		GroupBy("customer_id,product,price").OrderBy("product").FindModel(&salesOrders)
+	return salesOrders, err
+}
+
 func (s *salesOrderDao) StatNotSettledAmount(customerId int64) float64 {
 	amounts, _ := worm.Table(model.SalesOrderTableName).
 		Select("sum(amount)").

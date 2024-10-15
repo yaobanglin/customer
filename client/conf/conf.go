@@ -1,6 +1,7 @@
 package conf
 
 import (
+	"customer/message"
 	"fmt"
 	"os"
 	"runtime"
@@ -8,11 +9,6 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-type chatFilter struct {
-	Prefixs  []string `yaml:"prefixs,omitempty"`
-	Suffix   []string `yaml:"suffixs,omitempty"`
-	Contains []string `yaml:"contains,omitempty"`
-}
 type conf struct {
 	Path string `yaml:"path,omitempty"`
 	Type int32  `yaml:"type,omitempty"`
@@ -22,11 +18,15 @@ type conf struct {
 		Path    string `yaml:"path,omitempty"`
 		Timeout int    `yaml:"timeout,omitempty"`
 	} `yaml:"ws"`
-	ChatFilter map[int]chatFilter `yaml:"chat_filter,omitempty"`
-	Log        struct {
+	Log struct {
 		Level int16 `yaml:"level,omitempty"`
 		Mode  int16 `yaml:"mode,omitempty"`
 	} `yaml:"log,omitempty"`
+	Chat struct {
+		Msg struct {
+			Regexps []string `yaml:"regexps,omitempty"`
+		} `yaml:"msg"`
+	} `yaml:"chat"`
 }
 
 var g_conf = &conf{
@@ -55,6 +55,9 @@ func init() {
 	}
 	if g_conf.WS.Timeout < 5 {
 		g_conf.WS.Timeout = 5
+	}
+	if len(g_conf.Chat.Msg.Regexps) == 0 {
+		g_conf.Chat.Msg.Regexps = message.ChatMsgRegexps
 	}
 }
 

@@ -3,6 +3,7 @@ package api
 import "github.com/gin-gonic/gin"
 
 func Init(group *gin.RouterGroup) {
+	group.Group("/api/wxrobot").POST("chat/:id/send", pushMsg)
 	group = group.Group("/api/wxrobot")
 	group.Use(TokenMiddleware)
 	group.POST("order/list", salesOrderList)

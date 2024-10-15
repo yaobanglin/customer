@@ -32,17 +32,18 @@ type ConfirmOrderResp struct {
 	Message string `json:"message"`
 }
 
+var confirmOrderTimeout = time.Duration(utils.EnvInt("CONFIRM_ORDER_TIMEOUT", 30)) * time.Second
 var client = &http.Client{
 	Transport: &http.Transport{
 		Dial: (&net.Dialer{
-			Timeout:   30 * time.Second,
-			KeepAlive: 30 * time.Second,
+			Timeout:   confirmOrderTimeout,
+			KeepAlive: confirmOrderTimeout,
 		}).Dial,
-		TLSHandshakeTimeout:   15 * time.Second,
-		ResponseHeaderTimeout: 15 * time.Second,
-		ExpectContinueTimeout: 15 * time.Second,
+		TLSHandshakeTimeout:   confirmOrderTimeout,
+		ResponseHeaderTimeout: confirmOrderTimeout,
+		ExpectContinueTimeout: confirmOrderTimeout,
 	},
-	Timeout: 30 * time.Second,
+	Timeout: confirmOrderTimeout,
 }
 
 type ConfirmOrderBiz interface {

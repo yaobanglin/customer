@@ -116,7 +116,7 @@ func (wsc *WebSocketClientManager) recvPoll() {
 func (wsc *WebSocketClientManager) initPacket() {
 	if len(wsc.account) > 0 {
 		mac, _ := utils.GetMac()
-		datas, _ := message.BuilderWebSocketInitToken(mac, wsc.account, 1)
+		datas, _ := message.BuilderWebSocketInitToken(mac, wsc.account, 1, conf.Conf().Pid)
 		datas, _ = message.BuilderWebSocketPacket(message.InitType, datas)
 		wsc.writeMessage(websocket.BinaryMessage, datas)
 	}
@@ -160,7 +160,7 @@ func (wsc *WebSocketClientManager) connect() {
 		"User-Agent": {UserAgent},
 	}
 	mac, _ := utils.GetMac()
-	datas, _ := message.BuilderWebSocketConnectToken(mac, conf.Conf().Type)
+	datas, _ := message.BuilderWebSocketConnectToken(mac, conf.Conf().Type, conf.Conf().Pid)
 	if err == nil {
 		header.Add("x-token", base64.StdEncoding.EncodeToString(datas))
 	}

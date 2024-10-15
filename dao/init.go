@@ -13,8 +13,9 @@ import (
 func init() {
 	cnnstr := os.Getenv("MYSQL")
 	if len(cnnstr) == 0 {
+		return
 		// cnnstr = "root:CloudpokerT%^&CloudpokerT&^%root@tcp(8.217.107.175:30006)/cloud_customer?charset=utf8mb4&parseTime=True"
-		cnnstr = "root:CloudpokerT%^&CloudpokerT&^%root@tcp(192.168.64.3:3306)/cloud_customer?charset=utf8mb4&parseTime=True&loc=Local"
+		// cnnstr = "root:CloudpokerT%^&CloudpokerT&^%root@tcp(192.168.64.3:3306)/cloud_customer?charset=utf8mb4&parseTime=True&loc=Local"
 	}
 	db, err := sql.Open("mysql", cnnstr)
 	if err != nil {

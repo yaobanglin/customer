@@ -46,7 +46,7 @@ func WaiterCreate(waiter *dto.WaiterCreateOrUpDto) error {
 		UniqueId: waiter.UniqueId,
 		Name:     waiter.Name,
 		Status:   waiter.Status,
-		Type:     0,
+		Type:     waiter.Type,
 	})
 	if err == nil {
 		cache.Del(cache.GenerateKey(model.WaiterTableName, waiter.UniqueId),
@@ -65,6 +65,7 @@ func WaiterUpdate(waiter *dto.WaiterCreateOrUpDto) error {
 		UniqueId: waiter.UniqueId,
 		Name:     waiter.Name,
 		Status:   waiter.Status,
+		Type:     waiter.Type,
 	})
 	if err == nil {
 		cache.Del(cache.GenerateKey(model.WaiterTableName, id))

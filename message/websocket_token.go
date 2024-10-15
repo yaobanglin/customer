@@ -1,7 +1,6 @@
 package message
 
 import (
-	"customer/client/conf"
 	"customer/utils"
 	"errors"
 	"fmt"
@@ -13,21 +12,21 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func BuilderWebSocketConnectToken(mac []byte, _type int32) (bytes []byte, err error) {
-	return BuilderWebSocketToken(mac, "", "connect", _type)
+func BuilderWebSocketConnectToken(mac []byte, _type int32, pid int32) (bytes []byte, err error) {
+	return BuilderWebSocketToken(mac, "", "connect", _type, pid)
 }
 
-func BuilderWebSocketInitToken(mac []byte, account string, _type int32) (bytes []byte, err error) {
-	return BuilderWebSocketToken(mac, account, "init", _type)
+func BuilderWebSocketInitToken(mac []byte, account string, _type int32, pid int32) (bytes []byte, err error) {
+	return BuilderWebSocketToken(mac, account, "init", _type, pid)
 }
-func BuilderWebSocketToken(mac []byte, account string, method string, _type int32) (bytes []byte, err error) {
+func BuilderWebSocketToken(mac []byte, account string, method string, _type int32, pid int32) (bytes []byte, err error) {
 	token := &Token{
 		H:       int32(0xF001),
 		Os:      runtime.GOOS,
 		M:       mac,
 		T:       _type,
 		Time:    uint32(time.Now().Unix()),
-		Pid:     conf.Conf().Pid,
+		Pid:     pid,
 		Account: account,
 		Method:  method,
 	}

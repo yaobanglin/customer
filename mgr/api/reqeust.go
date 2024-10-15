@@ -74,6 +74,7 @@ type waiterCreateOrUp struct {
 	UniqueId string `json:"uniqueId" binding:"required,min=6"`
 	Name     string `json:"name"`
 	Status   int16  `json:"status"`
+	Type     int16  `json:"type"`
 }
 
 type customerUpdateReq struct {

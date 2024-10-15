@@ -1,6 +1,6 @@
 ws:
     # path: /server/wxrobot/client
-    # host: ws://8.217.107.175
+    host: ws://8.217.107.175
     timeout: 5
 log:
     mode: 1
