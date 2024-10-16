@@ -112,21 +112,13 @@ func (h *confirmOrder) checkSalesCard(data *ChatData, confirmOrderNo string) err
 	if utils.EnvBool("SALES_CARD_CHECK_WAITER", true) {
 		for _, salesCard := range salesCards {
 			if salesCard.CreateId == data.Waiter.Id {
-				// return nil
-				goto CHECK_CONFIRMNO
+				return nil
 			}
 		}
 		return errors.New(fmt.Sprintf(`请检查%s流水号是否为你发的卡
 ID:[%s]`, confirmOrderNo, data.Waiter.Name))
 	}
-CHECK_CONFIRMNO:
-	if utils.EnvBool("SALES_ORDER_CHECK_CONFIRMNO", true) {
-		salesOrders, _ := biz.GetSalesOrderByConfirmNo(data.Customer.Id, confirmOrderNo)
-		if len(salesOrders) > 0 {
-			return errors.New(fmt.Sprintf(`%s流水号已记账，请检查是否重复使用或改用000
-ID:[%s]`, confirmOrderNo, data.Waiter.Name))
-		}
-	}
+
 	return nil
 }
 
@@ -134,6 +126,17 @@ func (h *confirmOrder) errors(confirmOrder *biz.ConfirmOrder, err string) string
 	return fmt.Sprintf(`[骷髅]记账失败[骷髅]
 %s
 [%s]`, err, biz.RobotOutTime())
+}
+
+func (h *confirmOrder) checkDuplicate(data *ChatData, order *biz.ConfirmOrder) error {
+	if utils.EnvBool("SALES_ORDER_CHECK_CONFIRMNO", true) {
+		salesOrders, _ := biz.GetSalesOrderByConfirmNo(data.Customer.Id, order.No, order.Num, order.Price)
+		if len(salesOrders) > 0 {
+			return errors.New(fmt.Sprintf(`%s流水号已记账，请检查是否重复使用或改用000
+ID:[%s]`, order.No, data.Waiter.Name))
+		}
+	}
+	return nil
 }
 func (h *confirmOrder) Handle(data *ChatData) string {
 	confirmOrder, err := h.parse(data)
@@ -149,7 +152,10 @@ func (h *confirmOrder) Handle(data *ChatData) string {
 	if err != nil {
 		return h.errors(confirmOrder, err.Error())
 	}
-
+	err = h.checkDuplicate(data, confirmOrder)
+	if err != nil {
+		return h.errors(confirmOrder, err.Error())
+	}
 	ok, err := h.biz.Do(confirmOrder)
 	if err != nil {
 		logger.Error(*data, err)

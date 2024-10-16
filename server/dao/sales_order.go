@@ -115,12 +115,14 @@ func (s *salesOrderDao) StatNotSettled(customerId int64) ([]model.SalesOrder, er
 	return salesOrders, err
 }
 
-func (s *salesOrderDao) GetSalesOrderByConfirmNo(customerId int64, confirmNo string) ([]model.SalesOrder, error) {
+func (s *salesOrderDao) GetSalesOrderByConfirmNo(customerId int64, confirmNo string, num int64, price float64) ([]model.SalesOrder, error) {
 	salesOrders := []model.SalesOrder{}
 	err := worm.Table(model.SalesOrderTableName).
 		Select("*").
 		Where(dao.SQL_CUSTOMER_ID_EQUAL, customerId).
 		And("confirm_no = ?", confirmNo).
+		And("num = ?", num).
+		And("price = ?", price).
 		FindModel(&salesOrders)
 	return salesOrders, err
 }

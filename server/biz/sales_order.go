@@ -32,8 +32,8 @@ func SalesOrderStatNotSettled(customerId int64) ([]model.SalesOrder, error) {
 	return dao.GetSalesOrderDao().StatNotSettled(customerId)
 }
 
-func GetSalesOrderByConfirmNo(customerId int64, confirmNo string) ([]model.SalesOrder, error) {
-	return dao.GetSalesOrderDao().GetSalesOrderByConfirmNo(customerId, confirmNo)
+func GetSalesOrderByConfirmNo(customerId int64, confirmNo string, num int64, price float64) ([]model.SalesOrder, error) {
+	return dao.GetSalesOrderDao().GetSalesOrderByConfirmNo(customerId, confirmNo, num, price)
 }
 
 // func SalesOrderSettlement(customerId int64) (int64, error) {
