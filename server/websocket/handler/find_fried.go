@@ -19,7 +19,7 @@ func friendHandler(accountId int64, msg *friendMessage) (err error) {
 	if len(msg.Name) == 0 {
 		return
 	}
-	if strings.HasSuffix(msg.UniqueId, "@chatroom") {
+	if strings.HasSuffix(msg.UniqueId, "@chatroom") || strings.HasSuffix(msg.UniqueId, "@g.us") {
 		biz.CustomerUpName(msg.Name, msg.UniqueId)
 	} else {
 		biz.WaiterUpName(msg.Name, msg.Alias, msg.UniqueId)

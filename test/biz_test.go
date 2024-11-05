@@ -57,7 +57,16 @@ func TestSalesOrderList(t *testing.T) {
 	t.Log(string(bytes))
 }
 
+type MsgTest struct {
+	MsgId string `json:"msgid"`
+}
+
 func TestX(t *testing.T) {
+	str := `{"msgid":"11111111111"}`
+	var msg *MsgTest
+	err := json.Unmarshal([]byte(str), &msg)
+	t.Log(err)
+	t.Log(msg.MsgId)
 	// records := make([]vo.PaymentVo, 10)
 }
 

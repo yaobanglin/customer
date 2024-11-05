@@ -1,3 +1,5 @@
+//go:build wxchat
+
 package handler
 
 import (

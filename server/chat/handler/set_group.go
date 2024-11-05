@@ -96,7 +96,7 @@ func (h *setHandle) Authority(data *ChatData) bool {
 		data.Waiter.Status == model.WaiterStatusOff {
 		return false
 	}
-	if data.Args[0] != "0" && data.Waiter.Type != model.WaiterTypesMgr {
+	if len(data.Args) == 0 || (data.Args[0] != "0" && data.Waiter.Type != model.WaiterTypesMgr) {
 		return false
 	}
 	return true

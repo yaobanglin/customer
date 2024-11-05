@@ -8,7 +8,7 @@ import (
 )
 
 type ChatMsg struct {
-	Id        int64  `json:"id"`
+	Id        uint64 `json:"id"`
 	AccountId int64  `json:"account_id"`
 	From      string `json:"from"`
 	Sender    string `json:"sender"`

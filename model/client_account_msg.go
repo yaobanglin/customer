@@ -4,7 +4,7 @@ import "time"
 
 type ClientAccountMsg struct {
 	Id            int64     `db:"id;autoincr"`
-	MsgId         int64     `db:"msg_id"`
+	MsgId         uint64    `db:"msg_id"`
 	MsgTime       int       `db:"msg_time"`
 	ClientAccount string    `db:"client_account"`
 	Receive       string    `db:"receive"`

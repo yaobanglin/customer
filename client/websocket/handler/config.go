@@ -9,10 +9,10 @@ import (
 
 func init() {
 	gHandlers[message.ConfigType] = &jsonHandler[message.ClientConfig]{
-		next: func(m *message.Message, confg *message.ClientConfig) (err error) {
+		next: func(m *message.Message, confg *message.ClientConfig) (data []byte, err error) {
 			conf.Conf().Chat.Msg.Regexps = confg.ChatMsgRegexps
 			logger.Info("ChatMsgRegexps", confg.ChatMsgRegexps)
-			return
+			return nil, nil
 		},
 	}
 }

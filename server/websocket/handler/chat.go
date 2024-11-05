@@ -77,7 +77,7 @@ func chatSystemMsg(msg *message.RecvChatMessage) (err error) {
 }
 func chatHandler(accountId int64, msg *message.RecvChatMessage) (err error) {
 	// logger.Debug("chatHandler", *msg)
-	if !strings.HasSuffix(msg.From, "@chatroom") {
+	if !strings.HasSuffix(msg.From, "@chatroom") && !strings.HasSuffix(msg.From, "@g.us") {
 		return
 	}
 	key := cache.GenerateKey("chat", "msgs", msg.Msgid)

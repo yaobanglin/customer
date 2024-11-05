@@ -1,3 +1,5 @@
+//go:build wxchat
+
 package handler
 
 import (
@@ -8,7 +10,7 @@ import (
 type forward struct {
 }
 
-func (h *forward) Handler(msg *message.Message) (err error) {
+func (h *forward) Handler(msg *message.Message) (data []byte, err error) {
 	bridge.Reqeust(int(msg.Type), msg.D)
 	return nil
 }

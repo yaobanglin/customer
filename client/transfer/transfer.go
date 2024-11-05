@@ -28,6 +28,7 @@ func WechatLogout() {
 
 func WechatLogin(account string) {
 	logger.Info("WechatLogin", account)
+	gWebSocket.SetHost(conf.Conf().WS.Host)
 	go gWebSocket.Start(account)
 }
 

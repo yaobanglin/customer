@@ -6,7 +6,7 @@ import (
 )
 
 type ChatData struct {
-	Id        int64
+	Id        uint64
 	AccountId int64
 	Self      string
 	From      string

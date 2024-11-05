@@ -18,7 +18,7 @@ import (
 )
 
 type ConfirmOrder struct {
-	Id               int64
+	Id               uint64
 	No               string
 	Product          string
 	Num              int64

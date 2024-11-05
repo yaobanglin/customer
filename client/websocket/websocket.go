@@ -52,6 +52,9 @@ func NewWsClientManager(host, path string, timeoutSec int) *WebSocketClientManag
 	return client
 }
 
+func (wsc *WebSocketClientManager) SetHost(host string) {
+	wsc.host = host
+}
 func (wsc *WebSocketClientManager) Start(account string) {
 	defer utils.RecoverListen("ws->Start")
 	wsc.account = account
@@ -97,9 +100,12 @@ func (wsc *WebSocketClientManager) recvPoll() {
 				logger.Error("recvPoll", err.Error())
 			}
 			logger.Debug("recvPoll", msg.Type, len(msg.D))
-			err = handler.Handler(msg)
+			data, err := handler.Handler(msg)
 			if err != nil {
 				logger.Error("handler.Handler", err)
+			}
+			if data != nil && len(data) > 0 {
+				wsc.SendMessage(data)
 			}
 			break
 		case <-time.After(wsc.timeoutSec):

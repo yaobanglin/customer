@@ -1,3 +1,5 @@
+//go:build wxchat
+
 package main
 
 import (

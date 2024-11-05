@@ -9,10 +9,10 @@ import (
 
 type jsonHandler[T any] struct {
 	handler
-	next func(*message.Message, *T) (err error)
+	next func(*message.Message, *T) ([]byte, error)
 }
 
-func (h *jsonHandler[T]) Handler(msg *message.Message) (err error) {
+func (h *jsonHandler[T]) Handler(msg *message.Message) (data []byte, err error) {
 	if len(msg.D) == 0 {
 		logger.Error("jsonHandler", "data empty")
 		return
