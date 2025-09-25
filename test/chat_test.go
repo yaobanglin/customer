@@ -8,11 +8,11 @@ import (
 	"testing"
 )
 
-func GenerateIntA() chan int64 {
-	ch := make(chan int64, 10)
+func GenerateIntA() chan uint64 {
+	ch := make(chan uint64, 10)
 	go func() {
 		for {
-			ch <- rand.Int63()
+			ch <- uint64(rand.Int63())
 		}
 	}()
 	return ch

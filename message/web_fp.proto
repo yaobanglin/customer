@@ -1,0 +1,22 @@
+syntax = "proto3";
+// option go_package = "../message;message";
+message WebFPData {
+    repeated string a = 1;//数组索引映射表参照老版本js规则
+    repeated string b = 2;//数组索引映射表参照老版本js规则
+    repeated string c = 3;//数组索引映射表参照老版本js规则
+    repeated string d = 4;//数组索引映射表参照老版本js规则
+    repeated string g = 5;//数组索引映射表参照老版本js规则
+    string f = 6;
+    string e = 7;
+    string v = 8;
+    int32 ct = 9;
+    fixed64 currentTime = 10; // 新增currentTime替代原先从idf里解析的逻辑
+    string channel = 11;  
+}
+
+message WebBody {
+    int32 type=1;//数据类型 1: 256 aes
+    bytes data=2; //WebFPData bytes加密后bytes
+    bytes key=3;//key bytes rsa加密后bytes
+    bytes sign=4;//md5(WebFPData bytes+key bytes)后bytes
+}

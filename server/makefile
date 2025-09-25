@@ -16,9 +16,9 @@ dev: build
 
 BUILD_PRO="cd /data/work/server-wxrobot && ls -ll && sudo docker build -t server-wxrobot:${version} . && sudo docker images | grep server-wxrobot && sudo rm -f server-wxrobot && sudo echo version=${version} >.env "
 prod: build
-	scp server-wxrobot ubuntu@18.162.96.202:/data/work/server-wxrobot
+	scp server-wxrobot ubuntu@18.162.145.234:/data/work/server-wxrobot
 	rm -f server-wxrobot
-	ssh ubuntu@18.162.96.202 ${BUILD_PRO}
+	ssh ubuntu@18.162.145.234 ${BUILD_PRO}
 
 run:
 	go run .

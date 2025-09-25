@@ -81,7 +81,7 @@ func (biz *thirdPartyConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 		"recordRate":      order.Price,
 		"customerName":    order.CustomerName,
 	}
-	datas, err := json.Marshal(data)
+	datas, _ := json.Marshal(data)
 	url := fmt.Sprintf("%s/api/group_inner_http/auto/settled_order", utils.EnvString("CONFIRM_ORDER_AUTH_HOST", "http://api.ttcard.store"))
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(datas))
 	if err != nil {
@@ -98,7 +98,11 @@ func (biz *thirdPartyConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 		return false, fmt.Errorf("StatusCode = %d", resp.StatusCode)
 	}
 	var confirmOrderResp *ConfirmOrderResp
-	datas, err = biz.readAll(resp)
+	datas, err = respReadAll(resp)
+	if err != nil {
+		logger.Error("respReadAll", err)
+		return false, err
+	}
 	err = json.Unmarshal(datas, &confirmOrderResp)
 	if err != nil {
 		logger.Error("Unmarshal", err, string(datas))
@@ -115,17 +119,14 @@ func (biz *thirdPartyConfirmOrderBiz) Do(order *ConfirmOrder) (bool, error) {
 	return true, nil
 }
 
-func (biz *thirdPartyConfirmOrderBiz) readAll(resp *http.Response) (bytes []byte, err error) {
+func respReadAll(resp *http.Response) (bytes []byte, err error) {
 	defer resp.Body.Close()
+	reader := resp.Body
 	if strings.Contains(resp.Header.Get("content-encoding"), "gzip") {
-		compressedReader, err1 := gzip.NewReader(resp.Body)
-		if err1 != nil {
-			err = err1
+		reader, err = gzip.NewReader(reader)
+		if err != nil {
 			return
 		}
-		bytes, err = io.ReadAll(compressedReader)
-	} else {
-		bytes, err = io.ReadAll(resp.Body)
 	}
-	return
+	return io.ReadAll(resp.Body)
 }
